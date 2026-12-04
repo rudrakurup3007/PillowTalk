@@ -135,37 +135,25 @@ export async function fetchSleepRecords(): Promise<SleepSessionRecord[]> {
 
 export async function submitSleepQuestionnaire(
   form: QuestionnaireFormState,
-  currentProfile: UserProfile,
   existingRecords: SleepSessionRecord[]
 ): Promise<{
   record: SleepSessionRecord;
-  updatedProfile: UserProfile;
+  profileUsed: UserProfile;
   allRecords: SleepSessionRecord[];
 }> {
-  // Update user profile from Step 1 entries
-  const parsedAge = Number(form.age);
-  const parsedHeight = form.heightCm.trim() ? Number(form.heightCm) : undefined;
-  const parsedWeight = form.weightKg.trim() ? Number(form.weightKg) : undefined;
+  // Always retrieve the latest saved personal profile from Settings (single source of truth)
+  const latestProfile = await fetchUserProfile();
 
-  const updatedProfile = await saveUserProfile({
-    ...currentProfile,
-    name: form.name.trim() || currentProfile.name,
-    Age: Number.isFinite(parsedAge) && parsedAge > 0 ? parsedAge : currentProfile.Age,
-    Gender: form.gender,
-    Occupation: form.occupation,
-    heightCm: parsedHeight && Number.isFinite(parsedHeight) ? parsedHeight : undefined,
-    weightKg: parsedWeight && Number.isFinite(parsedWeight) ? parsedWeight : undefined,
-  });
-
-  // Integration point: If API_CONFIG.backendAvailable is true, POST to `${API_CONFIG.baseUrl}/api/sleep/analyze`
-  // For MVP Demo Mode, use transparent local calculations & demo estimator.
-  const newRecord = buildSleepRecordFromQuestionnaire(
+  // Combine Settings profile data (User_ID, Age, Gender, Occupation, BMI) with
+  // newly submitted sleep-session answers to form the ML model input payload.
+  // Integration point: If API_CONFIG.backendAvailable is true, POST `payload` to
+  // `${API_CONFIG.baseUrl}/api/sleep/analyze`.
+  const { record: newRecord } = buildSleepRecordFromQuestionnaire(
     form,
-    updatedProfile.User_ID,
+    latestProfile,
     existingRecords
   );
 
-  // Replace any record on the exact same date or prepend new record
   const allRecords = sortRecordsDescending([newRecord, ...existingRecords]);
 
   try {
@@ -180,7 +168,7 @@ export async function submitSleepQuestionnaire(
 
   return {
     record: newRecord,
-    updatedProfile,
+    profileUsed: latestProfile,
     allRecords,
   };
 }

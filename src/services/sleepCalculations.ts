@@ -1,9 +1,11 @@
 import type {
+  ModelPredictionPayload,
   QuestionnaireFormState,
   ScheduleConsistencyLabel,
   SleepHealthRiskCategory,
   SleepQualityCategory,
   SleepSessionRecord,
+  UserProfile,
 } from '../types/sleep';
 
 /**
@@ -365,14 +367,14 @@ export function getScheduleConsistencyLabel(
 }
 
 /**
- * Builds a complete SleepSessionRecord using transparent demo estimation heuristics
- * when no backend ML prediction endpoint is available.
+ * Combines the latest saved Settings UserProfile with newly submitted Sleep Questionnaire
+ * data into the unified payload expected by the ML prediction model / backend API.
  */
-export function buildSleepRecordFromQuestionnaire(
+export function buildModelPredictionPayload(
   form: QuestionnaireFormState,
-  userId: string,
+  profile: UserProfile,
   existingRecords: SleepSessionRecord[]
-): SleepSessionRecord {
+): ModelPredictionPayload {
   const timeInBedMin = Math.max(60, calculateMinutesBetween(form.bedtime, form.wakeUpTime));
   const latencyMin = mapLatencyMinutes(form.latencyCategory);
   const awakeningsCount = mapAwakeningsCount(form.awakeningsCategory);
@@ -386,14 +388,6 @@ export function buildSleepRecordFromQuestionnaire(
   );
   const sleepCycleCount = Math.max(1, Math.round(totalSleepDurationMin / 90));
 
-  const dailyScreenHours = mapDailyScreenHours(form.dailyScreenCategory);
-  const bedScreenMin = mapBedScreenMinutes(form.bedScreenCategory);
-  const caffeineMg = mapCaffeineMg(form.caffeineCategory);
-  const exerciseMin = mapExerciseMinutes(form.exerciseCategory);
-  const napMin = mapNapMinutes(form.napCategory);
-  const noiseDb = mapNoiseDb(form.noiseCategory);
-  const tempC = mapTemperatureC(form.temperatureCategory);
-
   const priorRecords = existingRecords.filter((r) => r.Date !== form.date);
   const irregularityScore = computeSleepIrregularityScore(
     form.bedtime,
@@ -401,67 +395,15 @@ export function buildSleepRecordFromQuestionnaire(
     priorRecords
   );
 
-  // Transparent heuristic demo score (0-100) — clearly labelled as demo_estimator
-  let score = 78;
-  // Duration impact (optimal 420-540 min)
-  if (totalSleepDurationMin >= 420 && totalSleepDurationMin <= 540) {
-    score += 10;
-  } else if (totalSleepDurationMin >= 360) {
-    score += 2;
-  } else if (totalSleepDurationMin >= 300) {
-    score -= 12;
-  } else {
-    score -= 22;
-  }
-
-  // Efficiency & awakenings impact
-  score += Math.round((sleepEfficiencyPercent - 82) * 0.35);
-  score -= awakeningsCount * 3;
-
-  // Lifestyle factors
-  if (bedScreenMin >= 60) score -= 7;
-  else if (bedScreenMin >= 30) score -= 3;
-  else if (bedScreenMin === 0) score += 3;
-
-  if (caffeineMg >= 200) score -= 7;
-  else if (caffeineMg >= 150) score -= 3;
-
-  if (form.stressLevel >= 4) score -= 7;
-  else if (form.stressLevel <= 2) score += 3;
-
-  if (exerciseMin >= 30) score += 4;
-  if (form.alcoholConsumption === 'Frequently') score -= 7;
-  else if (form.alcoholConsumption === 'Occasionally') score -= 2;
-
-  if (noiseDb >= 55) score -= 6;
-  if (tempC < 16 || tempC > 24) score -= 4;
-  if (irregularityScore >= 60) score -= 6;
-
-  const clampedScore = Math.max(15, Math.min(98, Math.round(score)));
-  const qualityCategory = getQualityCategory(clampedScore);
-  const riskCategory = getHealthRiskCategory(
-    irregularityScore,
-    clampedScore,
-    totalSleepDurationMin
-  );
-
-  // Validate wearable stages only if provided (never invent missing stage durations)
-  const stageResult = form.wearableDataIncluded
-    ? computeSleepStages(
-        form.remDurationMin,
-        form.deepSleepDurationMin,
-        form.lightSleepDurationMin
-      )
-    : null;
-
-  const hasValidStages = stageResult?.available === true;
+  const computedBmi =
+    profile.BMI ?? calculateBmi(profile.heightCm, profile.weightKg);
 
   return {
-    id: `sleep_${form.date}_${Date.now()}`,
-    User_ID: userId,
-    source: form.wearableDataIncluded ? 'wearable_demo' : 'manual',
-    predictionSource: 'demo_estimator',
-    estimatesUsed: true,
+    User_ID: profile.User_ID,
+    Age: profile.Age,
+    Gender: profile.Gender,
+    Occupation: profile.Occupation,
+    BMI: computedBmi,
     Date: form.date,
     Bedtime: form.bedtime,
     Sleep_Onset_Time: sleepOnsetTime,
@@ -473,6 +415,115 @@ export function buildSleepRecordFromQuestionnaire(
     Sleep_Efficiency_Percent: sleepEfficiencyPercent,
     Sleep_Cycle_Count: sleepCycleCount,
     Awakenings_Count: awakeningsCount,
+    REM_Duration_Min: form.wearableDataIncluded ? form.remDurationMin : null,
+    Deep_Sleep_Duration_Min: form.wearableDataIncluded ? form.deepSleepDurationMin : null,
+    Light_Sleep_Duration_Min: form.wearableDataIncluded ? form.lightSleepDurationMin : null,
+    Average_Heart_Rate_BPM: form.wearableDataIncluded ? form.averageHeartRate : null,
+    Resting_Heart_Rate_BPM: form.wearableDataIncluded ? form.restingHeartRate : null,
+    Average_HRV_ms: form.wearableDataIncluded ? form.averageHrvMs : null,
+    Average_Respiratory_Rate: form.wearableDataIncluded ? form.respiratoryRate : null,
+    Blood_Oxygen_SpO2_Percent: form.wearableDataIncluded ? form.spo2Percent : null,
+    Skin_Temperature_Deviation_C: form.wearableDataIncluded ? form.skinTempDeviationC : null,
+    Daily_Screen_Time_Hours: mapDailyScreenHours(form.dailyScreenCategory),
+    Screen_Time_Before_Bed_Min: mapBedScreenMinutes(form.bedScreenCategory),
+    Caffeine_Intake_Mg: mapCaffeineMg(form.caffeineCategory),
+    Exercise_Duration_Min: mapExerciseMinutes(form.exerciseCategory),
+    Stress_Level: form.stressLevel,
+    Alcohol_Consumption: form.alcoholConsumption,
+    Nap_Duration_Min: mapNapMinutes(form.napCategory),
+    Sleep_Environment_Noise_dB: mapNoiseDb(form.noiseCategory),
+    Sleep_Environment_Temperature_C: mapTemperatureC(form.temperatureCategory),
+    Sleep_Irregularity_Score: irregularityScore,
+  };
+}
+
+/**
+ * Builds a complete SleepSessionRecord by combining the latest Settings profile
+ * with the questionnaire submission and running transparent demo estimation heuristics
+ * when no backend ML prediction endpoint is available.
+ */
+export function buildSleepRecordFromQuestionnaire(
+  form: QuestionnaireFormState,
+  profile: UserProfile,
+  existingRecords: SleepSessionRecord[]
+): { record: SleepSessionRecord; payload: ModelPredictionPayload } {
+  const payload = buildModelPredictionPayload(form, profile, existingRecords);
+
+  // Transparent heuristic demo score (0-100) — clearly labelled as demo_estimator
+  let score = 78;
+  // Duration impact (age-aware benchmark: teens/young adults vs adults)
+  const targetMin = payload.Age < 18 ? 480 : 420;
+  if (payload.Total_Sleep_Duration_Min >= targetMin && payload.Total_Sleep_Duration_Min <= 540) {
+    score += 10;
+  } else if (payload.Total_Sleep_Duration_Min >= 360) {
+    score += 2;
+  } else if (payload.Total_Sleep_Duration_Min >= 300) {
+    score -= 12;
+  } else {
+    score -= 22;
+  }
+
+  // Efficiency & awakenings impact
+  score += Math.round((payload.Sleep_Efficiency_Percent - 82) * 0.35);
+  score -= payload.Awakenings_Count * 3;
+
+  // Lifestyle factors
+  if (payload.Screen_Time_Before_Bed_Min >= 60) score -= 7;
+  else if (payload.Screen_Time_Before_Bed_Min >= 30) score -= 3;
+  else if (payload.Screen_Time_Before_Bed_Min === 0) score += 3;
+
+  if (payload.Caffeine_Intake_Mg >= 200) score -= 7;
+  else if (payload.Caffeine_Intake_Mg >= 150) score -= 3;
+
+  if (payload.Stress_Level >= 4) score -= 7;
+  else if (payload.Stress_Level <= 2) score += 3;
+
+  if (payload.Exercise_Duration_Min >= 30) score += 4;
+  if (payload.Alcohol_Consumption === 'Frequently') score -= 7;
+  else if (payload.Alcohol_Consumption === 'Occasionally') score -= 2;
+
+  if (payload.Sleep_Environment_Noise_dB >= 55) score -= 6;
+  if (payload.Sleep_Environment_Temperature_C < 16 || payload.Sleep_Environment_Temperature_C > 24) {
+    score -= 4;
+  }
+  if (payload.Sleep_Irregularity_Score >= 60) score -= 6;
+
+  const clampedScore = Math.max(15, Math.min(98, Math.round(score)));
+  const qualityCategory = getQualityCategory(clampedScore);
+  const riskCategory = getHealthRiskCategory(
+    payload.Sleep_Irregularity_Score,
+    clampedScore,
+    payload.Total_Sleep_Duration_Min
+  );
+
+  // Validate wearable stages only if provided (never invent missing stage durations)
+  const stageResult = form.wearableDataIncluded
+    ? computeSleepStages(
+        payload.REM_Duration_Min,
+        payload.Deep_Sleep_Duration_Min,
+        payload.Light_Sleep_Duration_Min
+      )
+    : null;
+
+  const hasValidStages = stageResult?.available === true;
+
+  const record: SleepSessionRecord = {
+    id: `sleep_${payload.Date}_${Date.now()}`,
+    User_ID: payload.User_ID,
+    source: form.wearableDataIncluded ? 'wearable_demo' : 'manual',
+    predictionSource: 'demo_estimator',
+    estimatesUsed: true,
+    Date: payload.Date,
+    Bedtime: payload.Bedtime,
+    Sleep_Onset_Time: payload.Sleep_Onset_Time,
+    Wake_Up_Time: payload.Wake_Up_Time,
+    Total_Sleep_Duration_Min: payload.Total_Sleep_Duration_Min,
+    Time_In_Bed_Min: payload.Time_In_Bed_Min,
+    Sleep_Onset_Latency_Min: payload.Sleep_Onset_Latency_Min,
+    Wake_After_Sleep_Onset_Min: payload.Wake_After_Sleep_Onset_Min,
+    Sleep_Efficiency_Percent: payload.Sleep_Efficiency_Percent,
+    Sleep_Cycle_Count: payload.Sleep_Cycle_Count,
+    Awakenings_Count: payload.Awakenings_Count,
     REM_Duration_Min: hasValidStages ? stageResult.remMin : null,
     REM_Percentage: hasValidStages ? stageResult.remPct : null,
     REM_Latency_Min: hasValidStages ? 82 : null,
@@ -480,24 +531,26 @@ export function buildSleepRecordFromQuestionnaire(
     Deep_Sleep_Percentage: hasValidStages ? stageResult.deepPct : null,
     Light_Sleep_Duration_Min: hasValidStages ? stageResult.lightMin : null,
     Light_Sleep_Percentage: hasValidStages ? stageResult.lightPct : null,
-    Average_Heart_Rate_BPM: form.wearableDataIncluded ? form.averageHeartRate : null,
-    Resting_Heart_Rate_BPM: form.wearableDataIncluded ? form.restingHeartRate : null,
-    Average_HRV_ms: form.wearableDataIncluded ? form.averageHrvMs : null,
-    Average_Respiratory_Rate: form.wearableDataIncluded ? form.respiratoryRate : null,
-    Blood_Oxygen_SpO2_Percent: form.wearableDataIncluded ? form.spo2Percent : null,
-    Skin_Temperature_Deviation_C: form.wearableDataIncluded ? form.skinTempDeviationC : null,
-    Daily_Screen_Time_Hours: dailyScreenHours,
-    Screen_Time_Before_Bed_Min: bedScreenMin,
-    Caffeine_Intake_Mg: caffeineMg,
-    Exercise_Duration_Min: exerciseMin,
-    Stress_Level: form.stressLevel,
-    Alcohol_Consumption: form.alcoholConsumption,
-    Nap_Duration_Min: napMin,
-    Sleep_Environment_Noise_dB: noiseDb,
-    Sleep_Environment_Temperature_C: tempC,
+    Average_Heart_Rate_BPM: payload.Average_Heart_Rate_BPM,
+    Resting_Heart_Rate_BPM: payload.Resting_Heart_Rate_BPM,
+    Average_HRV_ms: payload.Average_HRV_ms,
+    Average_Respiratory_Rate: payload.Average_Respiratory_Rate,
+    Blood_Oxygen_SpO2_Percent: payload.Blood_Oxygen_SpO2_Percent,
+    Skin_Temperature_Deviation_C: payload.Skin_Temperature_Deviation_C,
+    Daily_Screen_Time_Hours: payload.Daily_Screen_Time_Hours,
+    Screen_Time_Before_Bed_Min: payload.Screen_Time_Before_Bed_Min,
+    Caffeine_Intake_Mg: payload.Caffeine_Intake_Mg,
+    Exercise_Duration_Min: payload.Exercise_Duration_Min,
+    Stress_Level: payload.Stress_Level,
+    Alcohol_Consumption: payload.Alcohol_Consumption,
+    Nap_Duration_Min: payload.Nap_Duration_Min,
+    Sleep_Environment_Noise_dB: payload.Sleep_Environment_Noise_dB,
+    Sleep_Environment_Temperature_C: payload.Sleep_Environment_Temperature_C,
     Sleep_Quality_Score: clampedScore,
     Sleep_Quality_Category: qualityCategory,
-    Sleep_Irregularity_Score: irregularityScore,
+    Sleep_Irregularity_Score: payload.Sleep_Irregularity_Score,
     Sleep_Health_Risk_Category: riskCategory,
   };
+
+  return { record, payload };
 }

@@ -122,8 +122,8 @@ export default function App() {
   };
 
   const handleSubmitQuestionnaire = async (form: QuestionnaireFormState) => {
-    const result = await submitSleepQuestionnaire(form, userProfile, records);
-    setUserProfile(result.updatedProfile);
+    const result = await submitSleepQuestionnaire(form, records);
+    setUserProfile(result.profileUsed);
     setRecords(result.allRecords);
     setSelectedHistoryRecord(null);
     setActivePage('dashboard');
@@ -184,6 +184,7 @@ export default function App() {
           userProfile={userProfile}
           onSubmitForm={handleSubmitQuestionnaire}
           onCancel={() => handleNavigate('dashboard')}
+          onOpenSettings={() => handleNavigate('settings')}
         />
       )}
 

@@ -1,4 +1,5 @@
 import {
+  AlertCircle,
   CheckCircle2,
   Database,
   Monitor,
@@ -8,7 +9,7 @@ import {
   Trash2,
   Watch,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { calculateBmi } from '../services/sleepCalculations';
 import type {
   DataPreferences,
@@ -53,8 +54,18 @@ export function SettingsPage({
   const [weightKg, setWeightKg] = useState(
     userProfile.weightKg ? String(userProfile.weightKg) : ''
   );
+  const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
   const [savedBanner, setSavedBanner] = useState(false);
   const [dataActionMessage, setDataActionMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setName(userProfile.name);
+    setAge(String(userProfile.Age));
+    setGender(userProfile.Gender ?? '');
+    setOccupation(userProfile.Occupation);
+    setHeightCm(userProfile.heightCm ? String(userProfile.heightCm) : '');
+    setWeightKg(userProfile.weightKg ? String(userProfile.weightKg) : '');
+  }, [userProfile]);
 
   const bmiPreview = useMemo(() => {
     const h = heightCm.trim() ? Number(heightCm) : undefined;
@@ -62,28 +73,74 @@ export function SettingsPage({
     return calculateBmi(h, w);
   }, [heightCm, weightKg]);
 
+  const validateProfile = (): Record<string, string> => {
+    const errs: Record<string, string> = {};
+    if (!name.trim()) {
+      errs.name = 'Name is required.';
+    }
+    const parsedAge = Number(age);
+    if (!age.trim() || !Number.isFinite(parsedAge) || parsedAge < 10 || parsedAge > 110) {
+      errs.age = 'Please enter a valid age between 10 and 110.';
+    }
+    if (heightCm.trim()) {
+      const h = Number(heightCm);
+      if (!Number.isFinite(h) || h < 80 || h > 250) {
+        errs.heightCm = 'Height must be between 80 cm and 250 cm.';
+      }
+    }
+    if (weightKg.trim()) {
+      const w = Number(weightKg);
+      if (!Number.isFinite(w) || w < 25 || w > 300) {
+        errs.weightKg = 'Weight must be between 25 kg and 300 kg.';
+      }
+    }
+    return errs;
+  };
+
+  const clearFieldError = (field: string) => {
+    setProfileErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errs = validateProfile();
+    if (Object.keys(errs).length > 0) {
+      setProfileErrors(errs);
+      setSavedBanner(false);
+      return;
+    }
+
+    setProfileErrors({});
     const parsedAge = Number(age);
     const parsedHeight = heightCm.trim() ? Number(heightCm) : undefined;
     const parsedWeight = weightKg.trim() ? Number(weightKg) : undefined;
 
     await onSaveProfile({
       ...userProfile,
-      name: name.trim() || userProfile.name,
-      Age: Number.isFinite(parsedAge) && parsedAge > 0 ? parsedAge : userProfile.Age,
+      name: name.trim(),
+      Age: parsedAge,
       Gender: gender,
       Occupation: occupation,
-      heightCm: parsedHeight && Number.isFinite(parsedHeight) ? parsedHeight : undefined,
-      weightKg: parsedWeight && Number.isFinite(parsedWeight) ? parsedWeight : undefined,
+      heightCm: parsedHeight,
+      weightKg: parsedWeight,
+      BMI: calculateBmi(parsedHeight, parsedWeight),
     });
 
     setSavedBanner(true);
     setTimeout(() => setSavedBanner(false), 3000);
   };
 
-  const inputClass =
-    'w-full px-3.5 py-2.5 rounded-[12px] border border-[#E5E9E5] dark:border-[#2E3834] bg-[#F7F7F2] dark:bg-[#161C1A] text-sm text-[#252C2A] dark:text-[#F2F4F2] focus:outline-none focus:ring-2 focus:ring-[#269B70]';
+  const inputClass = (hasError?: boolean) =>
+    `w-full px-3.5 py-2.5 rounded-[12px] border bg-[#F7F7F2] dark:bg-[#161C1A] text-sm text-[#252C2A] dark:text-[#F2F4F2] focus:outline-none focus:ring-2 focus:ring-[#269B70] ${
+      hasError
+        ? 'border-[#F07862]'
+        : 'border-[#E5E9E5] dark:border-[#2E3834]'
+    }`;
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -92,43 +149,65 @@ export function SettingsPage({
           Settings
         </h1>
         <p className="text-sm text-[#737C77] dark:text-[#9AA59F] mt-1">
-          Manage your personal profile, appearance, and local data preferences.
+          Your personal profile here is automatically linked to every sleep questionnaire analysis.
         </p>
       </div>
 
-      {/* 1. Profile */}
+      {/* 1. Profile (Single source of truth) */}
       <section className="bg-white dark:bg-[#1E2522] border border-[#E5E9E5] dark:border-[#2E3834] rounded-[16px] p-5 sm:p-6">
-        <h2 className="font-display text-lg font-semibold mb-4">Profile</h2>
-        <form onSubmit={handleProfileSubmit} className="space-y-4">
+        <div className="mb-4">
+          <h2 className="font-display text-lg font-semibold">Profile</h2>
+          <p className="text-xs text-[#737C77] dark:text-[#9AA59F] mt-0.5">
+            These details are used together with your sleep questionnaire entries when running sleep quality analysis.
+          </p>
+        </div>
+
+        <form onSubmit={handleProfileSubmit} noValidate className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1.5" htmlFor="set-name">
-                Name
+                Name <span className="text-[#F07862]">*</span>
               </label>
               <input
                 id="set-name"
                 type="text"
-                required
                 value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={inputClass}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearFieldError('name');
+                }}
+                className={inputClass(Boolean(profileErrors.name))}
               />
+              {profileErrors.name && (
+                <p className="text-xs text-[#F07862] mt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  {profileErrors.name}
+                </p>
+              )}
             </div>
 
             <div>
               <label className="block text-sm font-medium mb-1.5" htmlFor="set-age">
-                Age
+                Age <span className="text-[#F07862]">*</span>
               </label>
               <input
                 id="set-age"
                 type="number"
                 min={10}
                 max={110}
-                required
                 value={age}
-                onChange={(e) => setAge(e.target.value)}
-                className={inputClass}
+                onChange={(e) => {
+                  setAge(e.target.value);
+                  clearFieldError('age');
+                }}
+                className={inputClass(Boolean(profileErrors.age))}
               />
+              {profileErrors.age && (
+                <p className="text-xs text-[#F07862] mt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  {profileErrors.age}
+                </p>
+              )}
             </div>
 
             <div>
@@ -139,7 +218,7 @@ export function SettingsPage({
                 id="set-gender"
                 value={gender}
                 onChange={(e) => setGender(e.target.value as GenderType)}
-                className={inputClass}
+                className={inputClass()}
               >
                 <option value="">Prefer not to specify</option>
                 <option value="Female">Female</option>
@@ -157,7 +236,7 @@ export function SettingsPage({
                 id="set-occ"
                 value={occupation}
                 onChange={(e) => setOccupation(e.target.value as OccupationType)}
-                className={inputClass}
+                className={inputClass()}
               >
                 <option value="Student">Student</option>
                 <option value="Working Professional">Working Professional</option>
@@ -176,10 +255,16 @@ export function SettingsPage({
                 min={80}
                 max={250}
                 value={heightCm}
-                onChange={(e) => setHeightCm(e.target.value)}
+                onChange={(e) => {
+                  setHeightCm(e.target.value);
+                  clearFieldError('heightCm');
+                }}
                 placeholder="Optional"
-                className={inputClass}
+                className={inputClass(Boolean(profileErrors.heightCm))}
               />
+              {profileErrors.heightCm && (
+                <p className="text-xs text-[#F07862] mt-1">{profileErrors.heightCm}</p>
+              )}
             </div>
 
             <div>
@@ -192,18 +277,27 @@ export function SettingsPage({
                 min={25}
                 max={300}
                 value={weightKg}
-                onChange={(e) => setWeightKg(e.target.value)}
+                onChange={(e) => {
+                  setWeightKg(e.target.value);
+                  clearFieldError('weightKg');
+                }}
                 placeholder="Optional"
-                className={inputClass}
+                className={inputClass(Boolean(profileErrors.weightKg))}
               />
+              {profileErrors.weightKg && (
+                <p className="text-xs text-[#F07862] mt-1">{profileErrors.weightKg}</p>
+              )}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <div className="text-xs text-[#737C77] dark:text-[#9AA59F] tabular-nums">
-              {bmiPreview !== undefined
-                ? `Calculated BMI: ${bmiPreview}`
-                : 'Supply height and weight to calculate BMI.'}
+            <div className="px-3.5 py-2 rounded-[10px] bg-[#F7F7F2] dark:bg-[#161C1A] border border-[#E5E9E5] dark:border-[#2E3834] text-xs tabular-nums">
+              <span className="text-[#737C77] dark:text-[#9AA59F]">BMI: </span>
+              <span className="font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
+                {bmiPreview !== undefined
+                  ? bmiPreview
+                  : 'Enter height and weight to calculate'}
+              </span>
             </div>
 
             <div className="flex items-center gap-3">

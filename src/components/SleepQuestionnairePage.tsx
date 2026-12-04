@@ -7,6 +7,7 @@ import {
   Edit3,
   HeartPulse,
   Sparkles,
+  UserCheck,
   Watch,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -25,8 +26,6 @@ import {
 } from '../services/sleepCalculations';
 import type {
   AlcoholConsumptionType,
-  GenderType,
-  OccupationType,
   QuestionnaireFormState,
   UserProfile,
 } from '../types/sleep';
@@ -35,10 +34,10 @@ interface SleepQuestionnairePageProps {
   userProfile: UserProfile;
   onSubmitForm: (form: QuestionnaireFormState) => Promise<void>;
   onCancel: () => void;
+  onOpenSettings: () => void;
 }
 
 const STEP_TITLES = [
-  'Personal Profile',
   'Sleep Schedule',
   'Lifestyle Habits',
   'Sleep Environment',
@@ -58,6 +57,7 @@ export function SleepQuestionnairePage({
   userProfile,
   onSubmitForm,
   onCancel,
+  onOpenSettings,
 }: SleepQuestionnairePageProps) {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -65,13 +65,6 @@ export function SleepQuestionnairePage({
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [form, setForm] = useState<QuestionnaireFormState>({
-    name: userProfile.name || '',
-    age: userProfile.Age ? String(userProfile.Age) : '',
-    gender: userProfile.Gender ?? '',
-    occupation: userProfile.Occupation || 'Working Professional',
-    heightCm: userProfile.heightCm ? String(userProfile.heightCm) : '',
-    weightKg: userProfile.weightKg ? String(userProfile.weightKg) : '',
-
     date: getTodayIso(),
     bedtime: '23:15',
     wakeUpTime: '07:00',
@@ -115,12 +108,6 @@ export function SleepQuestionnairePage({
     });
   };
 
-  const liveBmi = useMemo(() => {
-    const h = form.heightCm.trim() ? Number(form.heightCm) : undefined;
-    const w = form.weightKg.trim() ? Number(form.weightKg) : undefined;
-    return calculateBmi(h, w);
-  }, [form.heightCm, form.weightKg]);
-
   const schedulePreview = useMemo(() => {
     const timeInBedMin = calculateMinutesBetween(form.bedtime, form.wakeUpTime);
     const latencyMin = mapLatencyMinutes(form.latencyCategory);
@@ -134,32 +121,17 @@ export function SleepQuestionnairePage({
     form.awakeningsCategory,
   ]);
 
+  const profileBmi = useMemo(
+    () =>
+      userProfile.BMI ??
+      calculateBmi(userProfile.heightCm, userProfile.weightKg),
+    [userProfile.BMI, userProfile.heightCm, userProfile.weightKg]
+  );
+
   const validateStep = (step: number): Record<string, string> => {
     const stepErrors: Record<string, string> = {};
 
     if (step === 1) {
-      if (!form.name.trim()) {
-        stepErrors.name = 'Please enter your name.';
-      }
-      const ageNum = Number(form.age);
-      if (!form.age.trim() || !Number.isFinite(ageNum) || ageNum < 10 || ageNum > 110) {
-        stepErrors.age = 'Please enter a valid age between 10 and 110.';
-      }
-      if (form.heightCm.trim()) {
-        const h = Number(form.heightCm);
-        if (!Number.isFinite(h) || h < 80 || h > 250) {
-          stepErrors.heightCm = 'Height should be between 80 cm and 250 cm.';
-        }
-      }
-      if (form.weightKg.trim()) {
-        const w = Number(form.weightKg);
-        if (!Number.isFinite(w) || w < 25 || w > 300) {
-          stepErrors.weightKg = 'Weight should be between 25 kg and 300 kg.';
-        }
-      }
-    }
-
-    if (step === 2) {
       if (!form.date) {
         stepErrors.date = 'Please choose the sleep session date.';
       }
@@ -188,7 +160,7 @@ export function SleepQuestionnairePage({
       return;
     }
     setErrors({});
-    setCurrentStep((s) => Math.min(6, s + 1));
+    setCurrentStep((s) => Math.min(5, s + 1));
   };
 
   const handleBack = () => {
@@ -231,17 +203,10 @@ export function SleepQuestionnairePage({
   };
 
   const handleFinalSubmit = async () => {
-    // Validate all required steps before submitting
     const step1Errors = validateStep(1);
-    const step2Errors = validateStep(2);
-    const combined = { ...step1Errors, ...step2Errors };
-    if (Object.keys(combined).length > 0) {
-      setErrors(combined);
-      if (Object.keys(step1Errors).length > 0) {
-        setCurrentStep(1);
-      } else {
-        setCurrentStep(2);
-      }
+    if (Object.keys(step1Errors).length > 0) {
+      setErrors(step1Errors);
+      setCurrentStep(1);
       return;
     }
 
@@ -279,7 +244,7 @@ export function SleepQuestionnairePage({
             Sleep Questionnaire
           </h1>
           <p className="text-sm text-[#737C77] dark:text-[#9AA59F] mt-0.5">
-            Step {currentStep} of 6 · {STEP_TITLES[currentStep - 1]}
+            Step {currentStep} of 5 · {STEP_TITLES[currentStep - 1]}
           </p>
         </div>
         <button
@@ -291,9 +256,15 @@ export function SleepQuestionnairePage({
         </button>
       </div>
 
-      {/* 6-Segment Progress Bar */}
+      {/* 5-Segment Progress Bar */}
       <div className="space-y-2">
-        <div className="grid grid-cols-6 gap-2" role="progressbar" aria-valuenow={currentStep} aria-valuemin={1} aria-valuemax={6}>
+        <div
+          className="grid grid-cols-5 gap-2"
+          role="progressbar"
+          aria-valuenow={currentStep}
+          aria-valuemin={1}
+          aria-valuemax={5}
+        >
           {STEP_TITLES.map((title, index) => {
             const stepNum = index + 1;
             const isCompleted = stepNum < currentStep;
@@ -325,160 +296,8 @@ export function SleepQuestionnairePage({
 
       {/* Form Card */}
       <div className="bg-white dark:bg-[#1E2522] border border-[#E5E9E5] dark:border-[#2E3834] rounded-[16px] p-5 sm:p-7">
-        {/* STEP 1 — PERSONAL PROFILE */}
+        {/* STEP 1 — SLEEP SCHEDULE */}
         {currentStep === 1 && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="font-display text-xl font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
-                Personal Profile
-              </h2>
-              <p className="text-sm text-[#737C77] dark:text-[#9AA59F] mt-1">
-                Basic context helps tailor sleep duration benchmarks. Optional fields can be left blank.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-1.5" htmlFor="pt-name">
-                  Name <span className="text-[#F07862]">*</span>
-                </label>
-                <input
-                  id="pt-name"
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => updateField('name', e.target.value)}
-                  placeholder="Enter your name"
-                  className={inputClass(Boolean(errors.name))}
-                />
-                {errors.name && (
-                  <p className="text-xs text-[#F07862] mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    {errors.name}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1.5" htmlFor="pt-age">
-                  Age <span className="text-[#F07862]">*</span>
-                </label>
-                <input
-                  id="pt-age"
-                  type="number"
-                  min={10}
-                  max={110}
-                  value={form.age}
-                  onChange={(e) => updateField('age', e.target.value)}
-                  placeholder="e.g., 29"
-                  className={inputClass(Boolean(errors.age))}
-                />
-                {errors.age && (
-                  <p className="text-xs text-[#F07862] mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    {errors.age}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">
-                Occupation
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {(
-                  [
-                    'Student',
-                    'Working Professional',
-                    'Self-employed',
-                    'Other',
-                  ] as OccupationType[]
-                ).map((occ) => (
-                  <button
-                    key={occ}
-                    type="button"
-                    onClick={() => updateField('occupation', occ)}
-                    className={optionCardClass(form.occupation === occ)}
-                  >
-                    {occ}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-1.5" htmlFor="pt-gender">
-                  Gender (optional)
-                </label>
-                <select
-                  id="pt-gender"
-                  value={form.gender}
-                  onChange={(e) => updateField('gender', e.target.value as GenderType)}
-                  className={inputClass()}
-                >
-                  <option value="">Prefer not to specify</option>
-                  <option value="Female">Female</option>
-                  <option value="Male">Male</option>
-                  <option value="Non-binary">Non-binary</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1.5" htmlFor="pt-height">
-                  Height in cm (optional)
-                </label>
-                <input
-                  id="pt-height"
-                  type="number"
-                  min={80}
-                  max={250}
-                  value={form.heightCm}
-                  onChange={(e) => updateField('heightCm', e.target.value)}
-                  placeholder="e.g., 170"
-                  className={inputClass(Boolean(errors.heightCm))}
-                />
-                {errors.heightCm && (
-                  <p className="text-xs text-[#F07862] mt-1">{errors.heightCm}</p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1.5" htmlFor="pt-weight">
-                  Weight in kg (optional)
-                </label>
-                <input
-                  id="pt-weight"
-                  type="number"
-                  min={25}
-                  max={300}
-                  value={form.weightKg}
-                  onChange={(e) => updateField('weightKg', e.target.value)}
-                  placeholder="e.g., 65"
-                  className={inputClass(Boolean(errors.weightKg))}
-                />
-                {errors.weightKg && (
-                  <p className="text-xs text-[#F07862] mt-1">{errors.weightKg}</p>
-                )}
-              </div>
-            </div>
-
-            {liveBmi !== undefined && (
-              <div className="px-4 py-3 rounded-[12px] bg-[#F7F7F2] dark:bg-[#161C1A] border border-[#E5E9E5] dark:border-[#2E3834] flex items-center justify-between text-sm">
-                <span className="text-[#737C77] dark:text-[#9AA59F]">
-                  Calculated BMI (from optional height &amp; weight)
-                </span>
-                <span className="font-display font-bold tabular-nums text-[#269B70] dark:text-[#35B585]">
-                  {liveBmi}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* STEP 2 — SLEEP SCHEDULE */}
-        {currentStep === 2 && (
           <div className="space-y-6">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
@@ -503,13 +322,16 @@ export function SleepQuestionnairePage({
                   className={inputClass(Boolean(errors.date))}
                 />
                 {errors.date && (
-                  <p className="text-xs text-[#F07862] mt-1">{errors.date}</p>
+                  <p className="text-xs text-[#F07862] mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    {errors.date}
+                  </p>
                 )}
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-1.5" htmlFor="pt-bedtime">
-                  Bedtime <span className="text-[#F07862]">*</span>
+                  Usual Bedtime <span className="text-[#F07862]">*</span>
                 </label>
                 <input
                   id="pt-bedtime"
@@ -542,7 +364,7 @@ export function SleepQuestionnairePage({
 
             <div>
               <label className="block text-sm font-medium mb-2">
-                Average time taken to fall asleep
+                Time taken to fall asleep
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(
@@ -612,8 +434,8 @@ export function SleepQuestionnairePage({
           </div>
         )}
 
-        {/* STEP 3 — LIFESTYLE HABITS */}
-        {currentStep === 3 && (
+        {/* STEP 2 — LIFESTYLE HABITS */}
+        {currentStep === 2 && (
           <div className="space-y-6">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
@@ -677,7 +499,7 @@ export function SleepQuestionnairePage({
 
             <div>
               <label className="block text-sm font-medium mb-2">
-                Caffeine intake today{' '}
+                Caffeine consumption{' '}
                 <span className="text-xs font-normal text-[#737C77] dark:text-[#9AA59F]">
                   (mapped to estimated mg)
                 </span>
@@ -778,7 +600,7 @@ export function SleepQuestionnairePage({
 
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Daytime nap duration
+                  Nap duration
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {(
@@ -804,8 +626,8 @@ export function SleepQuestionnairePage({
           </div>
         )}
 
-        {/* STEP 4 — SLEEP ENVIRONMENT */}
-        {currentStep === 4 && (
+        {/* STEP 3 — SLEEP ENVIRONMENT */}
+        {currentStep === 3 && (
           <div className="space-y-6">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
@@ -908,8 +730,8 @@ export function SleepQuestionnairePage({
           </div>
         )}
 
-        {/* STEP 5 — PHYSIOLOGICAL / WEARABLE DATA (OPTIONAL) */}
-        {currentStep === 5 && (
+        {/* STEP 4 — PHYSIOLOGICAL / WEARABLE DATA (OPTIONAL) */}
+        {currentStep === 4 && (
           <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -917,7 +739,7 @@ export function SleepQuestionnairePage({
                   Physiological &amp; Wearable Data
                 </h2>
                 <p className="text-sm text-[#737C77] dark:text-[#9AA59F] mt-1">
-                  Optional step. Do not guess metrics like HRV, SpO2, or sleep stages manually—skip this section if no wearable measurement is available.
+                  Optional step. Never guess metrics like HRV, SpO2, or sleep stages manually—skip this step if you do not have wearable measurements.
                 </p>
               </div>
               <Watch className="w-6 h-6 text-[#398BD8] shrink-0" />
@@ -1012,15 +834,15 @@ export function SleepQuestionnairePage({
           </div>
         )}
 
-        {/* STEP 6 — REVIEW AND SUBMIT */}
-        {currentStep === 6 && (
+        {/* STEP 5 — REVIEW AND SUBMIT */}
+        {currentStep === 5 && (
           <div className="space-y-6">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
                 Review &amp; Submit
               </h2>
               <p className="text-sm text-[#737C77] dark:text-[#9AA59F] mt-1">
-                Confirm your details below. Predictions will be computed using the PillowTalk demo estimator since no backend ML service is connected.
+                Confirm your sleep-session responses below. Your saved profile from Settings is automatically combined with this session before analysis.
               </p>
             </div>
 
@@ -1031,16 +853,43 @@ export function SleepQuestionnairePage({
               </div>
             )}
 
+            {/* Read-only Settings Profile Context Banner */}
+            <div className="p-4 rounded-[12px] bg-[#F7F7F2] dark:bg-[#161C1A] border border-[#E5E9E5] dark:border-[#2E3834] flex items-start justify-between gap-4">
+              <div className="flex items-start gap-2.5 text-sm">
+                <UserCheck className="w-4 h-4 text-[#269B70] shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
+                    Profile linked from Settings
+                  </p>
+                  <p className="text-xs text-[#737C77] dark:text-[#9AA59F] mt-0.5 tabular-nums">
+                    {userProfile.name} · Age {userProfile.Age} · {userProfile.Occupation}
+                    {userProfile.Gender ? ` · ${userProfile.Gender}` : ''}
+                    {profileBmi !== undefined ? ` · BMI ${profileBmi}` : ''}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="text-xs font-semibold text-[#398BD8] dark:text-[#5BA4E8] hover:underline whitespace-nowrap shrink-0"
+              >
+                Update in Settings
+              </button>
+            </div>
+
             <div className="divide-y divide-[#E5E9E5] dark:divide-[#2E3834] border border-[#E5E9E5] dark:border-[#2E3834] rounded-[14px] px-4 sm:px-5">
               {/* Summary Section 1 */}
               <div className="py-4 flex items-start justify-between gap-4">
                 <div className="space-y-1 text-sm">
-                  <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
-                    1. Personal Profile
+                  <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2] flex items-center gap-1.5">
+                    <BedDouble className="w-4 h-4 text-[#269B70]" />
+                    1. Sleep Schedule
                   </p>
-                  <p className="text-xs text-[#737C77] dark:text-[#9AA59F]">
-                    {form.name} · Age {form.age} · {form.occupation}
-                    {liveBmi !== undefined ? ` · BMI ${liveBmi}` : ''}
+                  <p className="text-xs text-[#737C77] dark:text-[#9AA59F] tabular-nums">
+                    {formatReadableDate(form.date)} · {formatTimeDisplay(form.bedtime)} to{' '}
+                    {formatTimeDisplay(form.wakeUpTime)} · Actual Sleep:{' '}
+                    {formatDurationMin(schedulePreview.actualSleepMin)} (Time in bed:{' '}
+                    {formatDurationMin(schedulePreview.timeInBedMin)})
                   </p>
                 </div>
                 <button
@@ -1056,15 +905,12 @@ export function SleepQuestionnairePage({
               {/* Summary Section 2 */}
               <div className="py-4 flex items-start justify-between gap-4">
                 <div className="space-y-1 text-sm">
-                  <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2] flex items-center gap-1.5">
-                    <BedDouble className="w-4 h-4 text-[#269B70]" />
-                    2. Sleep Schedule
+                  <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
+                    2. Lifestyle Habits
                   </p>
                   <p className="text-xs text-[#737C77] dark:text-[#9AA59F] tabular-nums">
-                    {formatReadableDate(form.date)} · {formatTimeDisplay(form.bedtime)} to{' '}
-                    {formatTimeDisplay(form.wakeUpTime)} · Actual Sleep:{' '}
-                    {formatDurationMin(schedulePreview.actualSleepMin)} (Time in bed:{' '}
-                    {formatDurationMin(schedulePreview.timeInBedMin)})
+                    Caffeine ~{mapCaffeineMg(form.caffeineCategory)} mg (est.) · Stress{' '}
+                    {form.stressLevel}/5 · Alcohol: {form.alcoholConsumption}
                   </p>
                 </div>
                 <button
@@ -1081,11 +927,11 @@ export function SleepQuestionnairePage({
               <div className="py-4 flex items-start justify-between gap-4">
                 <div className="space-y-1 text-sm">
                   <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
-                    3. Lifestyle Habits
+                    3. Sleep Environment
                   </p>
                   <p className="text-xs text-[#737C77] dark:text-[#9AA59F] tabular-nums">
-                    Caffeine ~{mapCaffeineMg(form.caffeineCategory)} mg (est.) · Stress{' '}
-                    {form.stressLevel}/5 · Alcohol: {form.alcoholConsumption}
+                    Est. noise ~{mapNoiseDb(form.noiseCategory)} dB · Est. room temp ~
+                    {mapTemperatureC(form.temperatureCategory)}°C
                   </p>
                 </div>
                 <button
@@ -1102,28 +948,7 @@ export function SleepQuestionnairePage({
               <div className="py-4 flex items-start justify-between gap-4">
                 <div className="space-y-1 text-sm">
                   <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
-                    4. Sleep Environment
-                  </p>
-                  <p className="text-xs text-[#737C77] dark:text-[#9AA59F] tabular-nums">
-                    Est. noise ~{mapNoiseDb(form.noiseCategory)} dB · Est. room temp ~
-                    {mapTemperatureC(form.temperatureCategory)}°C
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setCurrentStep(4)}
-                  className="text-xs font-semibold text-[#269B70] dark:text-[#35B585] inline-flex items-center gap-1 hover:underline shrink-0"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  Edit
-                </button>
-              </div>
-
-              {/* Summary Section 5 */}
-              <div className="py-4 flex items-start justify-between gap-4">
-                <div className="space-y-1 text-sm">
-                  <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
-                    5. Physiological &amp; Wearable Data
+                    4. Physiological &amp; Wearable Data
                   </p>
                   <p className="text-xs text-[#737C77] dark:text-[#9AA59F]">
                     {form.wearableDataIncluded
@@ -1133,7 +958,7 @@ export function SleepQuestionnairePage({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setCurrentStep(5)}
+                  onClick={() => setCurrentStep(4)}
                   className="text-xs font-semibold text-[#269B70] dark:text-[#35B585] inline-flex items-center gap-1 hover:underline shrink-0"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
@@ -1156,13 +981,17 @@ export function SleepQuestionnairePage({
             <span>Back</span>
           </button>
 
-          {currentStep < 6 ? (
+          {currentStep < 5 ? (
             <button
               type="button"
               onClick={handleNext}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] bg-[#269B70] hover:bg-[#1f835e] text-white text-sm font-semibold transition-colors"
             >
-              <span>{currentStep === 5 && !form.wearableDataIncluded ? 'Skip & Review' : 'Next'}</span>
+              <span>
+                {currentStep === 4 && !form.wearableDataIncluded
+                  ? 'Skip & Review'
+                  : 'Next'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
