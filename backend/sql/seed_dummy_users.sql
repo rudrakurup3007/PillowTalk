@@ -2,7 +2,7 @@
 -- mysql -u pillowtalk -p pillowtalk < sql/seed_dummy_users.sql
 
 -- Password for all 3 demo users: PillowTalk@123
-SET @demo_pw_hash = 'pbkdf2_sha256$70696c6c6f7774616c6b323032367361$597d31e53e8260461ca84a7026d354bc18be1d8e8a8d8d0985c26f13c7d3b667';
+SET @demo_pw_hash = 'pbkdf2_sha256$3ffc8aecd862dc079ea45e65aca4b03b$798bfcf0d7f6554cb7dfb0648c8717de5e463e32808154b5216b978833854bc5';
 
 -- 1. Seed 3 Users
 INSERT INTO users (
@@ -212,7 +212,3 @@ INSERT INTO recommendations (
      'high')
 ON DUPLICATE KEY UPDATE
     title = VALUES(title);
-    
-UPDATE users
-SET password_hash = 'pbkdf2_sha256$3ffc8aecd862dc079ea45e65aca4b03b$798bfcf0d7f6554cb7dfb0648c8717de5e463e32808154b5216b978833854bc5'
-WHERE username IN ('aarav', 'priya', 'rohan');

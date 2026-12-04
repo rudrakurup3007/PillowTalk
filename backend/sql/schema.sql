@@ -74,4 +74,3 @@ CREATE TABLE IF NOT EXISTS recommendations (
  UNIQUE KEY uq_session_rule (session_id, rule_id),
  FOREIGN KEY (session_id) REFERENCES sleep_sessions(session_id) ON DELETE CASCADE
 );
-SELECT * FROM users;
