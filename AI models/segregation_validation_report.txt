@@ -1,0 +1,113 @@
+SEGREGATION VALIDATION REPORT
+============================================================
+Source: sleep_health_dataset.csv (synthetic data; not clinical or medical data)
+
+ROW AND KEY COUNTS
+------------------------------------------------------------
+Original rows:                 2000
+Original columns:              46
+Original distinct individuals: 500
+Final User_Profile rows:       500  (unique users)
+Final Sleep_Sessions rows:     2000  (unique sessions)
+Final Sleep_Stages rows:          2000
+Final Physiological_Data rows:    2000
+Final Lifestyle_Environment rows: 2000
+Final Prediction_Targets rows:    2000
+
+CHECKS PASSED: 29 of 29
+
+STRUCTURE, KEYS AND RELATIONSHIPS
+------------------------------------------------------------
+[PASS] Source row count recorded
+        2000 source rows
+[PASS] Output row count: Sleep_Sessions equals source rows
+        Sleep_Sessions 2000 vs source 2000
+[PASS] Unique individuals: User_Profile equals source distinct User_ID
+        User_Profile 500 vs source 500
+[PASS] Output row count: Sleep_Stages equals source rows
+        Sleep_Stages 2000 vs source 2000
+[PASS] Output row count: Physiological_Data equals source rows
+        Physiological_Data 2000 vs source 2000
+[PASS] Output row count: Lifestyle_Environment equals source rows
+        Lifestyle_Environment 2000 vs source 2000
+[PASS] Output row count: Prediction_Targets equals source rows
+        Prediction_Targets 2000 vs source 2000
+[PASS] Primary key: User_Profile.User_ID is unique and non-empty
+        500 unique of 500
+[PASS] Primary key: Sleep_Sessions.Sleep_Session_ID is unique and non-empty
+        2000 unique of 2000
+[PASS] Unique (User_ID, Date) in Sleep_Sessions
+        No user has two sessions on the same date
+[PASS] Foreign key: Sleep_Sessions.User_ID exists in User_Profile
+        0 orphan sessions
+[PASS] No individual without sessions
+        0 individuals without sessions
+[PASS] Foreign key: Sleep_Stages.Sleep_Session_ID exists in Sleep_Sessions (one row per session)
+        orphans 0, sessions missing from this table 0, duplicates 0
+[PASS] Relationship integrity: Sleep_Stages User_ID and Date match their session
+        0 mismatches
+[PASS] Foreign key: Physiological_Data.Sleep_Session_ID exists in Sleep_Sessions (one row per session)
+        orphans 0, sessions missing from this table 0, duplicates 0
+[PASS] Relationship integrity: Physiological_Data User_ID and Date match their session
+        0 mismatches
+[PASS] Foreign key: Lifestyle_Environment.Sleep_Session_ID exists in Sleep_Sessions (one row per session)
+        orphans 0, sessions missing from this table 0, duplicates 0
+[PASS] Relationship integrity: Lifestyle_Environment User_ID and Date match their session
+        0 mismatches
+[PASS] Foreign key: Prediction_Targets.Sleep_Session_ID exists in Sleep_Sessions (one row per session)
+        orphans 0, sessions missing from this table 0, duplicates 0
+[PASS] Relationship integrity: Prediction_Targets User_ID and Date match their session
+        0 mismatches
+[PASS] Chronological order: dates strictly increase and Night_Index runs 1..n per individual
+        0 individuals out of order
+[PASS] Date values parse as YYYY-MM-DD
+        All Date values are valid calendar dates
+[PASS] Timing: onset = bedtime + latency; wake = bedtime + time in bed
+        onset consistent True; wake consistent True
+[PASS] Sleep efficiency recomputes from stored duration and time in bed (tolerance 0.05)
+        max deviation 0.050
+[PASS] Stage durations add up to total sleep duration in every session
+        max absolute error 0 min
+[PASS] No missing values in any table
+        User_Profile 0, Sleep_Sessions 0, Sleep_Stages 0, Physiological_Data 0, Lifestyle_Environment 0, Prediction_Targets 0
+[PASS] Sleep_Session_ID format SSnnnn and unique
+        format valid: True
+[PASS] Chronological split: train/test counts equal the source
+        source {'train': 1594, 'test': 406}; output {'train': 1594, 'test': 406}
+[PASS] Chronological split: every train date is earlier than every test date
+        last train 2026-09-02, first test 2026-09-03
+
+VALUE PRESERVATION (exact comparison with the source, column by column)
+------------------------------------------------------------
+[PASS] In-memory tables vs source: 0 mismatched or missing values
+
+Columns compared in the in-memory check, by table:
+  User_Profile: 4 columns, all match
+  Sleep_Sessions: 12 columns, all match
+  Sleep_Stages: 9 columns, all match
+  Physiological_Data: 8 columns, all match
+  Lifestyle_Environment: 12 columns, all match
+  Prediction_Targets: 9 columns, all match
+
+ROUND-TRIP FILE CHECKS
+------------------------------------------------------------
+[PASS] CSV files read back: all values equal the source
+        Every table compared cell by cell with the source
+[PASS] CSV files read back: text identical to source text
+        0 differing cells
+[PASS] Excel workbook read back: six sheets in order, values equal the source
+        sheets ['User_Profile', 'Sleep_Sessions', 'Sleep_Stages', 'Physiological_Data', 'Lifestyle_Environment', 'Prediction_Targets']
+
+COLUMN MAPPING
+------------------------------------------------------------
+Source columns mapped to a table: 46 of 46
+Unmapped source columns: none
+Columns not present in source: none
+Keys added (not in source): Sleep_Session_ID (SS0001 to SS2000)
+Helper columns retained: Last_Caffeine_Time, Night_Index, Irregularity_Window_Nights, Chronological_Split
+
+ISSUES AND NOTES
+------------------------------------------------------------
+No source column was dropped or altered. No record was added or removed.
+User_ID and Date are copied into child tables as composite foreign keys. Their consistency is checked above.
+Excel note: Date and time fields are stored as text so that their values are exactly as in the source.

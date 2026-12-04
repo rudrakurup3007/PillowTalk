@@ -1,0 +1,61 @@
+Table,Column,Source_Column,SQL_Type,Key,Nullable,Description,Unit,Origin
+User_Profile,User_ID,User_ID,VARCHAR(10),PK,NO,Synthetic pseudonymous individual identifier,text,Source column
+User_Profile,Age,Age,SMALLINT,,NO,Age of the individual,years,Source column
+User_Profile,Gender,Gender,VARCHAR(20),,NO,Self-reported gender category (synthetic),category,Source column
+User_Profile,Occupation,Occupation,VARCHAR(80),,NO,Occupation category,category,Source column
+User_Profile,BMI,BMI,"DECIMAL(4,1)",,NO,Body mass index,kg/m2,Source column
+Sleep_Sessions,Sleep_Session_ID,(none),VARCHAR(10),PK,NO,Surrogate primary key generated from source row order (SS0001 = first source record),-,Generated key (not in source)
+Sleep_Sessions,User_ID,User_ID,VARCHAR(10),FK,NO,Synthetic pseudonymous individual identifier,text,"Source column, copied as foreign key"
+Sleep_Sessions,Date,Date,DATE,,NO,Calendar date of the evening the sleep session started,date,Source column
+Sleep_Sessions,Bedtime,Bedtime,TIME,,NO,Clock time the person got into bed,HH:MM (24h),Source column
+Sleep_Sessions,Sleep_Onset_Time,Sleep_Onset_Time,TIME,,NO,Clock time sleep began,HH:MM (24h),Source column
+Sleep_Sessions,Wake_Up_Time,Wake_Up_Time,TIME,,NO,Clock time of final awakening,HH:MM (24h),Source column
+Sleep_Sessions,Total_Sleep_Duration_Min,Total_Sleep_Duration_Min,SMALLINT,,NO,Total time asleep (REM + deep + light),minutes,Source column
+Sleep_Sessions,Time_In_Bed_Min,Time_In_Bed_Min,SMALLINT,,NO,Time from bedtime to final awakening = onset latency + TST + WASO + terminal wake,minutes,Source column
+Sleep_Sessions,Sleep_Onset_Latency_Min,Sleep_Onset_Latency_Min,SMALLINT,,NO,Time from bedtime to sleep onset,minutes,Source column
+Sleep_Sessions,Wake_After_Sleep_Onset_Min,Wake_After_Sleep_Onset_Min,SMALLINT,,NO,Total awake time after sleep onset (WASO),minutes,Source column
+Sleep_Sessions,Sleep_Efficiency_Percent,Sleep_Efficiency_Percent,"DECIMAL(4,1)",,NO,Total sleep time / time in bed x 100,%,Source column
+Sleep_Sessions,Sleep_Cycle_Count,Sleep_Cycle_Count,SMALLINT,,NO,Approximate number of sleep cycles (about 90-100 min each),count,Source column
+Sleep_Sessions,Awakenings_Count,Awakenings_Count,SMALLINT,,NO,Number of awake episodes after sleep onset,count,Source column
+Sleep_Stages,Sleep_Session_ID,(none),VARCHAR(10),PK + FK + FK,NO,Surrogate primary key generated from source row order (SS0001 = first source record),-,Generated key (not in source)
+Sleep_Stages,User_ID,User_ID,VARCHAR(10),FK,NO,Synthetic pseudonymous individual identifier,text,"Source column, copied as foreign key"
+Sleep_Stages,Date,Date,DATE,FK,NO,Calendar date of the evening the sleep session started,date,"Source column, copied as foreign key"
+Sleep_Stages,REM_Duration_Min,REM_Duration_Min,SMALLINT,,NO,Time in REM sleep,minutes,Source column
+Sleep_Stages,REM_Percentage,REM_Percentage,"DECIMAL(4,1)",,NO,REM as % of total sleep time,%,Source column
+Sleep_Stages,REM_Latency_Min,REM_Latency_Min,SMALLINT,,NO,Time from sleep onset to first REM period,minutes,Source column
+Sleep_Stages,Deep_Sleep_Duration_Min,Deep_Sleep_Duration_Min,SMALLINT,,NO,Time in deep (slow-wave) sleep,minutes,Source column
+Sleep_Stages,Deep_Sleep_Percentage,Deep_Sleep_Percentage,"DECIMAL(4,1)",,NO,Deep sleep as % of total sleep time,%,Source column
+Sleep_Stages,Light_Sleep_Duration_Min,Light_Sleep_Duration_Min,SMALLINT,,NO,Time in light (N1+N2) sleep,minutes,Source column
+Sleep_Stages,Light_Sleep_Percentage,Light_Sleep_Percentage,"DECIMAL(4,1)",,NO,Light sleep as % of total sleep time,%,Source column
+Physiological_Data,Sleep_Session_ID,(none),VARCHAR(10),PK + FK + FK,NO,Surrogate primary key generated from source row order (SS0001 = first source record),-,Generated key (not in source)
+Physiological_Data,User_ID,User_ID,VARCHAR(10),FK,NO,Synthetic pseudonymous individual identifier,text,"Source column, copied as foreign key"
+Physiological_Data,Date,Date,DATE,FK,NO,Calendar date of the evening the sleep session started,date,"Source column, copied as foreign key"
+Physiological_Data,Average_Heart_Rate_BPM,Average_Heart_Rate_BPM,"DECIMAL(4,1)",,NO,Mean heart rate during sleep,beats/min,Source column
+Physiological_Data,Resting_Heart_Rate_BPM,Resting_Heart_Rate_BPM,SMALLINT,,NO,Resting heart rate recorded on waking,beats/min,Source column
+Physiological_Data,Average_HRV_ms,Average_HRV_ms,"DECIMAL(5,1)",,NO,Overnight heart rate variability (RMSSD-like),ms,Source column
+Physiological_Data,Average_Respiratory_Rate,Average_Respiratory_Rate,"DECIMAL(4,1)",,NO,Mean breathing rate during sleep,breaths/min,Source column
+Physiological_Data,Blood_Oxygen_SpO2_Percent,Blood_Oxygen_SpO2_Percent,"DECIMAL(4,1)",,NO,Mean overnight SpO2,%,Source column
+Physiological_Data,Skin_Temperature_Deviation_C,Skin_Temperature_Deviation_C,"DECIMAL(4,2)",,NO,Skin temperature relative to the person's own baseline,deg C,Source column
+Lifestyle_Environment,Sleep_Session_ID,(none),VARCHAR(10),PK + FK + FK,NO,Surrogate primary key generated from source row order (SS0001 = first source record),-,Generated key (not in source)
+Lifestyle_Environment,User_ID,User_ID,VARCHAR(10),FK,NO,Synthetic pseudonymous individual identifier,text,"Source column, copied as foreign key"
+Lifestyle_Environment,Date,Date,DATE,FK,NO,Calendar date of the evening the sleep session started,date,"Source column, copied as foreign key"
+Lifestyle_Environment,Daily_Screen_Time_Hours,Daily_Screen_Time_Hours,"DECIMAL(3,1)",,NO,Total screen time on the day before the session,hours,Source column
+Lifestyle_Environment,Screen_Time_Before_Bed_Min,Screen_Time_Before_Bed_Min,SMALLINT,,NO,Screen time in the period before bed,minutes,Source column
+Lifestyle_Environment,Caffeine_Intake_Mg,Caffeine_Intake_Mg,SMALLINT,,NO,Caffeine consumed that day,mg,Source column
+Lifestyle_Environment,Last_Caffeine_Time,Last_Caffeine_Time,TIME,,NO,Clock time of the last caffeine intake,HH:MM (24h),Source column
+Lifestyle_Environment,Exercise_Duration_Min,Exercise_Duration_Min,SMALLINT,,NO,Exercise duration that day (0 = no exercise),minutes,Source column
+Lifestyle_Environment,Stress_Level,Stress_Level,SMALLINT,,NO,Self-rated daily stress,scale 1-10,Source column
+Lifestyle_Environment,Alcohol_Consumption,Alcohol_Consumption,VARCHAR(12),,NO,"Alcohol consumed that day, as a category",category,Source column
+Lifestyle_Environment,Nap_Duration_Min,Nap_Duration_Min,SMALLINT,,NO,Daytime nap before the session (0 = no nap),minutes,Source column
+Lifestyle_Environment,Sleep_Environment_Noise_dB,Sleep_Environment_Noise_dB,"DECIMAL(4,1)",,NO,Average bedroom noise level,dB,Source column
+Lifestyle_Environment,Sleep_Environment_Temperature_C,Sleep_Environment_Temperature_C,"DECIMAL(4,1)",,NO,Average bedroom temperature,deg C,Source column
+Prediction_Targets,Sleep_Session_ID,(none),VARCHAR(10),PK + FK + FK,NO,Surrogate primary key generated from source row order (SS0001 = first source record),-,Generated key (not in source)
+Prediction_Targets,User_ID,User_ID,VARCHAR(10),FK,NO,Synthetic pseudonymous individual identifier,text,"Source column, copied as foreign key"
+Prediction_Targets,Date,Date,DATE,FK,NO,Calendar date of the evening the sleep session started,date,"Source column, copied as foreign key"
+Prediction_Targets,Sleep_Quality_Score,Sleep_Quality_Score,SMALLINT,,NO,"Composite sleep quality index (duration, efficiency, continuity, latency, stages, SpO2, stress, noise of perception)",score,Source column
+Prediction_Targets,Sleep_Quality_Category,Sleep_Quality_Category,VARCHAR(10),,NO,Quality band derived from Sleep_Quality_Score,category,Source column
+Prediction_Targets,Sleep_Irregularity_Score,Sleep_Irregularity_Score,SMALLINT,,NO,"Variability of bedtime, wake time and duration over the trailing window of nights",score,Source column
+Prediction_Targets,Sleep_Health_Risk_Category,Sleep_Health_Risk_Category,VARCHAR(10),,NO,Rule-based synthetic sleep-pattern indicator. NOT a medical diagnosis,category,Source column
+Prediction_Targets,Night_Index,Night_Index,SMALLINT,,NO,Sequence number of this record within the individual's history (1 = first),count,Source column
+Prediction_Targets,Irregularity_Window_Nights,Irregularity_Window_Nights,SMALLINT,,NO,Number of nights used to compute Sleep_Irregularity_Score,count,Source column
+Prediction_Targets,Chronological_Split,Chronological_Split,VARCHAR(5),,NO,train/test split by a single global date cutoff,category,Source column

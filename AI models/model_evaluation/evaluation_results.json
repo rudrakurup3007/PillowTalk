@@ -1,0 +1,259 @@
+[
+  {
+    "model": "sleep_quality_gradient_boosting_classifier",
+    "task": "classification",
+    "accuracy": 0.8029556650246306,
+    "macro_f1": 0.7490479285953866,
+    "weighted_f1": 0.7979995449925634,
+    "labels": [
+      "Excellent",
+      "Fair",
+      "Good",
+      "Poor"
+    ],
+    "confusion_matrix": [
+      [
+        104,
+        0,
+        16,
+        0
+      ],
+      [
+        0,
+        78,
+        15,
+        0
+      ],
+      [
+        22,
+        11,
+        134,
+        0
+      ],
+      [
+        0,
+        16,
+        0,
+        10
+      ]
+    ],
+    "classification_report": {
+      "Excellent": {
+        "precision": 0.8253968253968254,
+        "recall": 0.8666666666666667,
+        "f1-score": 0.8455284552845529,
+        "support": 120.0
+      },
+      "Fair": {
+        "precision": 0.7428571428571429,
+        "recall": 0.8387096774193549,
+        "f1-score": 0.7878787878787878,
+        "support": 93.0
+      },
+      "Good": {
+        "precision": 0.8121212121212121,
+        "recall": 0.8023952095808383,
+        "f1-score": 0.8072289156626506,
+        "support": 167.0
+      },
+      "Poor": {
+        "precision": 1.0,
+        "recall": 0.38461538461538464,
+        "f1-score": 0.5555555555555556,
+        "support": 26.0
+      },
+      "accuracy": 0.8029556650246306,
+      "macro avg": {
+        "precision": 0.8450937950937951,
+        "recall": 0.7230967345705611,
+        "f1-score": 0.7490479285953866,
+        "support": 406.0
+      },
+      "weighted avg": {
+        "precision": 0.8122107777280191,
+        "recall": 0.8029556650246306,
+        "f1-score": 0.7979995449925634,
+        "support": 406.0
+      }
+    },
+    "target": "Sleep_Quality_Category",
+    "train_rows": 1594,
+    "test_rows": 406,
+    "raw_feature_count": 41,
+    "split_method": "Chronological_Split"
+  },
+  {
+    "model": "sleep_risk_random_forest_classifier",
+    "task": "classification",
+    "accuracy": 0.8004926108374384,
+    "macro_f1": 0.7703690931686458,
+    "weighted_f1": 0.7983963882976756,
+    "labels": [
+      "High",
+      "Low",
+      "Moderate"
+    ],
+    "confusion_matrix": [
+      [
+        56,
+        0,
+        6
+      ],
+      [
+        0,
+        202,
+        29
+      ],
+      [
+        21,
+        25,
+        67
+      ]
+    ],
+    "classification_report": {
+      "High": {
+        "precision": 0.7272727272727273,
+        "recall": 0.9032258064516129,
+        "f1-score": 0.8057553956834532,
+        "support": 62.0
+      },
+      "Low": {
+        "precision": 0.8898678414096917,
+        "recall": 0.8744588744588745,
+        "f1-score": 0.8820960698689956,
+        "support": 231.0
+      },
+      "Moderate": {
+        "precision": 0.6568627450980392,
+        "recall": 0.5929203539823009,
+        "f1-score": 0.6232558139534884,
+        "support": 113.0
+      },
+      "accuracy": 0.8004926108374384,
+      "macro avg": {
+        "precision": 0.758001104593486,
+        "recall": 0.7902016782975961,
+        "f1-score": 0.7703690931686458,
+        "support": 406.0
+      },
+      "weighted avg": {
+        "precision": 0.8001868735286363,
+        "recall": 0.8004926108374384,
+        "f1-score": 0.7983963882976756,
+        "support": 406.0
+      }
+    },
+    "target": "Sleep_Health_Risk_Category",
+    "train_rows": 1594,
+    "test_rows": 406,
+    "raw_feature_count": 41,
+    "split_method": "Chronological_Split"
+  },
+  {
+    "model": "sleep_quality_gradient_boosting_regressor",
+    "task": "regression",
+    "mae": 3.7457291263453336,
+    "rmse": 4.588350835411878,
+    "r2": 0.9231812344722328,
+    "target": "Sleep_Quality_Score",
+    "train_rows": 1594,
+    "test_rows": 406,
+    "raw_feature_count": 41,
+    "split_method": "Chronological_Split"
+  },
+  {
+    "model": "sleep_quality_logistic_regression",
+    "task": "classification",
+    "accuracy": 0.7881773399014779,
+    "macro_f1": 0.7429817188031531,
+    "weighted_f1": 0.7866892128142611,
+    "labels": [
+      "Excellent",
+      "Fair",
+      "Good",
+      "Poor"
+    ],
+    "confusion_matrix": [
+      [
+        107,
+        0,
+        13,
+        0
+      ],
+      [
+        0,
+        74,
+        11,
+        8
+      ],
+      [
+        27,
+        14,
+        125,
+        1
+      ],
+      [
+        0,
+        12,
+        0,
+        14
+      ]
+    ],
+    "classification_report": {
+      "Excellent": {
+        "precision": 0.7985074626865671,
+        "recall": 0.8916666666666667,
+        "f1-score": 0.84251968503937,
+        "support": 120.0
+      },
+      "Fair": {
+        "precision": 0.74,
+        "recall": 0.7956989247311828,
+        "f1-score": 0.7668393782383419,
+        "support": 93.0
+      },
+      "Good": {
+        "precision": 0.8389261744966443,
+        "recall": 0.7485029940119761,
+        "f1-score": 0.7911392405063291,
+        "support": 167.0
+      },
+      "Poor": {
+        "precision": 0.6086956521739131,
+        "recall": 0.5384615384615384,
+        "f1-score": 0.5714285714285714,
+        "support": 26.0
+      },
+      "accuracy": 0.7881773399014779,
+      "macro avg": {
+        "precision": 0.7465323223392811,
+        "recall": 0.743582530967841,
+        "f1-score": 0.7429817188031531,
+        "support": 406.0
+      },
+      "weighted avg": {
+        "precision": 0.7895755015267227,
+        "recall": 0.7881773399014779,
+        "f1-score": 0.7866892128142611,
+        "support": 406.0
+      }
+    },
+    "target": "Sleep_Quality_Category",
+    "train_rows": 1594,
+    "test_rows": 406,
+    "raw_feature_count": 41,
+    "split_method": "Chronological_Split"
+  },
+  {
+    "model": "sleep_quality_random_forest_regressor",
+    "task": "regression",
+    "mae": 4.089125859088913,
+    "rmse": 5.054662890053207,
+    "r2": 0.9067736927965391,
+    "target": "Sleep_Quality_Score",
+    "train_rows": 1594,
+    "test_rows": 406,
+    "raw_feature_count": 41,
+    "split_method": "Chronological_Split"
+  }
+]

@@ -1,0 +1,501 @@
+User_ID,Age,Gender,Occupation,BMI
+U0001,56,Male,Office or administrative,31.8
+U0002,40,Female,Retail or hospitality,26.1
+U0003,32,Female,Office or administrative,28.9
+U0004,69,Female,Retired,28.8
+U0005,23,Female,Student or part-time,18.9
+U0006,45,Male,Office or administrative,29.8
+U0007,40,Female,Manufacturing (shift work),20.2
+U0008,33,Male,Retail or hospitality,24.1
+U0009,42,Male,Office or administrative,23.9
+U0010,46,Male,Teaching or education,21.8
+U0011,22,Female,Manufacturing (shift work),24.4
+U0012,34,Female,Office or administrative,31.4
+U0013,50,Female,Teaching or education,20.4
+U0014,28,Male,Software or IT,31.6
+U0015,44,Male,Retail or hospitality,16.1
+U0016,34,Female,Other professional,25.3
+U0017,39,Female,Freelance or creative,33.2
+U0018,43,Female,Transport or logistics,25.0
+U0019,45,Male,Transport or logistics,17.1
+U0020,36,Male,Emergency services or security,29.9
+U0021,29,Male,Other professional,27.1
+U0022,42,Female,Freelance or creative,17.8
+U0023,42,Male,Manufacturing (shift work),30.8
+U0024,48,Male,Retail or hospitality,23.4
+U0025,36,Male,Software or IT,30.4
+U0026,39,Female,Manufacturing (shift work),22.0
+U0027,50,Female,Construction or trades,23.1
+U0028,53,Female,Software or IT,31.5
+U0029,52,Non-binary,Construction or trades,25.9
+U0030,42,Female,Office or administrative,19.8
+U0031,39,Female,Retail or hospitality,28.2
+U0032,41,Female,Software or IT,29.1
+U0033,56,Male,Construction or trades,25.7
+U0034,39,Male,Retail or hospitality,23.8
+U0035,39,Female,Transport or logistics,18.2
+U0036,25,Male,Freelance or creative,16.0
+U0037,46,Female,Teaching or education,24.4
+U0038,50,Female,Teaching or education,17.5
+U0039,33,Female,Teaching or education,22.3
+U0040,29,Male,Retail or hospitality,25.6
+U0041,37,Female,Healthcare (nursing or clinical),22.9
+U0042,23,Female,Student or part-time,22.5
+U0043,39,Male,Other professional,35.2
+U0044,42,Female,Office or administrative,25.9
+U0045,45,Non-binary,Healthcare (nursing or clinical),18.1
+U0046,57,Female,Construction or trades,23.6
+U0047,58,Male,Transport or logistics,26.3
+U0048,77,Male,Retired,25.8
+U0049,60,Female,Teaching or education,22.4
+U0050,39,Male,Healthcare (nursing or clinical),23.5
+U0051,27,Female,Teaching or education,21.9
+U0052,43,Female,Transport or logistics,24.7
+U0053,27,Female,Freelance or creative,23.5
+U0054,25,Female,Retail or hospitality,26.0
+U0055,53,Male,Sales or marketing,18.4
+U0056,51,Male,Manufacturing (shift work),20.8
+U0057,37,Male,Emergency services or security,23.8
+U0058,52,Male,Transport or logistics,21.7
+U0059,26,Male,Software or IT,26.6
+U0060,29,Male,Teaching or education,32.7
+U0061,47,Male,Software or IT,33.7
+U0062,25,Female,Freelance or creative,24.8
+U0063,26,Male,Retail or hospitality,20.1
+U0064,49,Female,Freelance or creative,25.7
+U0065,54,Male,Retail or hospitality,29.7
+U0066,35,Male,Other professional,34.5
+U0067,39,Male,Office or administrative,20.6
+U0068,54,Male,Retail or hospitality,26.3
+U0069,27,Male,Transport or logistics,27.7
+U0070,43,Male,Software or IT,16.0
+U0071,54,Male,Retail or hospitality,29.2
+U0072,21,Non-binary,Retail or hospitality,23.3
+U0073,36,Female,Retail or hospitality,25.0
+U0074,42,Male,Other professional,29.0
+U0075,31,Female,Transport or logistics,21.7
+U0076,59,Male,Healthcare (nursing or clinical),16.0
+U0077,49,Female,Office or administrative,29.8
+U0078,41,Female,Teaching or education,22.4
+U0079,54,Female,Teaching or education,27.3
+U0080,40,Male,Freelance or creative,25.8
+U0081,58,Male,Teaching or education,29.2
+U0082,40,Female,Other professional,28.5
+U0083,29,Female,Emergency services or security,24.2
+U0084,43,Male,Sales or marketing,26.3
+U0085,45,Female,Software or IT,24.7
+U0086,36,Female,Healthcare (nursing or clinical),21.7
+U0087,40,Female,Office or administrative,28.4
+U0088,38,Male,Office or administrative,31.1
+U0089,37,Female,Office or administrative,25.5
+U0090,33,Male,Emergency services or security,24.2
+U0091,40,Non-binary,Manufacturing (shift work),25.7
+U0092,38,Female,Retail or hospitality,21.3
+U0093,34,Male,Construction or trades,18.1
+U0094,50,Female,Office or administrative,27.6
+U0095,36,Female,Healthcare (nursing or clinical),17.7
+U0096,36,Male,Office or administrative,18.3
+U0097,51,Female,Emergency services or security,31.5
+U0098,40,Female,Sales or marketing,25.1
+U0099,49,Male,Healthcare (nursing or clinical),17.0
+U0100,36,Male,Construction or trades,26.5
+U0101,41,Male,Teaching or education,19.1
+U0102,48,Female,Freelance or creative,26.6
+U0103,22,Female,Student or part-time,30.5
+U0104,53,Male,Other professional,27.4
+U0105,42,Male,Retail or hospitality,21.6
+U0106,49,Male,Office or administrative,21.7
+U0107,35,Male,Transport or logistics,26.9
+U0108,22,Female,Student or part-time,21.5
+U0109,51,Male,Other professional,24.5
+U0110,58,Male,Office or administrative,23.9
+U0111,41,Male,Transport or logistics,23.3
+U0112,39,Male,Office or administrative,27.8
+U0113,34,Male,Emergency services or security,21.5
+U0114,45,Female,Office or administrative,25.8
+U0115,36,Male,Office or administrative,20.9
+U0116,55,Female,Healthcare (nursing or clinical),29.5
+U0117,23,Non-binary,Student or part-time,23.4
+U0118,52,Male,Teaching or education,32.4
+U0119,45,Male,Other professional,20.4
+U0120,22,Female,Student or part-time,24.2
+U0121,37,Male,Emergency services or security,19.6
+U0122,57,Female,Office or administrative,21.5
+U0123,40,Male,Office or administrative,23.8
+U0124,39,Male,Healthcare (nursing or clinical),27.7
+U0125,28,Male,Retail or hospitality,18.8
+U0126,78,Male,Retired,29.2
+U0127,24,Male,Healthcare (nursing or clinical),27.0
+U0128,47,Male,Transport or logistics,24.0
+U0129,22,Male,Student or part-time,20.3
+U0130,70,Non-binary,Retired,27.0
+U0131,30,Male,Manufacturing (shift work),31.3
+U0132,40,Male,Freelance or creative,20.2
+U0133,41,Male,Retail or hospitality,27.3
+U0134,64,Female,Retired,27.9
+U0135,21,Female,Student or part-time,20.9
+U0136,40,Male,Emergency services or security,30.0
+U0137,36,Female,Software or IT,17.9
+U0138,53,Non-binary,Retail or hospitality,24.3
+U0139,43,Male,Sales or marketing,21.5
+U0140,44,Male,Emergency services or security,32.0
+U0141,35,Male,Retail or hospitality,22.5
+U0142,50,Female,Healthcare (nursing or clinical),23.3
+U0143,52,Male,Manufacturing (shift work),30.4
+U0144,33,Female,Office or administrative,29.3
+U0145,40,Female,Construction or trades,24.7
+U0146,35,Female,Sales or marketing,21.7
+U0147,38,Female,Software or IT,21.1
+U0148,40,Female,Healthcare (nursing or clinical),23.8
+U0149,52,Male,Other professional,21.4
+U0150,48,Male,Retail or hospitality,22.2
+U0151,71,Female,Retired,16.0
+U0152,23,Male,Student or part-time,35.1
+U0153,24,Female,Student or part-time,24.8
+U0154,40,Non-binary,Freelance or creative,25.5
+U0155,41,Male,Freelance or creative,24.5
+U0156,42,Female,Other professional,24.5
+U0157,41,Female,Manufacturing (shift work),29.5
+U0158,43,Male,Emergency services or security,23.1
+U0159,45,Female,Healthcare (nursing or clinical),25.7
+U0160,64,Female,Retired,20.3
+U0161,23,Male,Student or part-time,23.0
+U0162,48,Female,Retail or hospitality,31.1
+U0163,43,Non-binary,Sales or marketing,19.8
+U0164,38,Female,Healthcare (nursing or clinical),21.2
+U0165,42,Male,Other professional,28.9
+U0166,32,Male,Transport or logistics,26.0
+U0167,32,Female,Construction or trades,19.2
+U0168,37,Female,Other professional,22.2
+U0169,40,Female,Manufacturing (shift work),30.8
+U0170,35,Male,Healthcare (nursing or clinical),22.9
+U0171,52,Male,Office or administrative,22.9
+U0172,51,Female,Construction or trades,29.3
+U0173,69,Male,Retired,28.6
+U0174,46,Male,Office or administrative,22.6
+U0175,45,Male,Software or IT,19.2
+U0176,35,Female,Office or administrative,27.5
+U0177,37,Female,Software or IT,24.7
+U0178,54,Female,Office or administrative,26.9
+U0179,45,Male,Freelance or creative,20.2
+U0180,50,Male,Emergency services or security,26.1
+U0181,33,Female,Sales or marketing,25.3
+U0182,51,Male,Transport or logistics,27.0
+U0183,35,Female,Office or administrative,25.9
+U0184,39,Male,Software or IT,20.7
+U0185,67,Female,Retired,26.0
+U0186,32,Non-binary,Other professional,25.3
+U0187,39,Female,Construction or trades,24.0
+U0188,69,Female,Retired,27.3
+U0189,48,Female,Other professional,23.8
+U0190,37,Male,Software or IT,25.0
+U0191,23,Female,Student or part-time,19.1
+U0192,25,Male,Teaching or education,25.1
+U0193,40,Male,Manufacturing (shift work),31.6
+U0194,28,Female,Office or administrative,23.8
+U0195,22,Female,Student or part-time,35.2
+U0196,29,Male,Healthcare (nursing or clinical),20.9
+U0197,40,Non-binary,Freelance or creative,28.9
+U0198,39,Male,Retail or hospitality,19.1
+U0199,43,Male,Healthcare (nursing or clinical),19.4
+U0200,27,Male,Manufacturing (shift work),26.3
+U0201,42,Male,Retail or hospitality,27.5
+U0202,42,Female,Retail or hospitality,27.0
+U0203,29,Female,Manufacturing (shift work),21.8
+U0204,42,Male,Teaching or education,26.1
+U0205,36,Male,Sales or marketing,22.9
+U0206,47,Female,Sales or marketing,25.4
+U0207,37,Female,Software or IT,23.3
+U0208,47,Female,Retail or hospitality,25.0
+U0209,34,Male,Office or administrative,22.7
+U0210,32,Female,Sales or marketing,27.5
+U0211,31,Male,Manufacturing (shift work),23.9
+U0212,30,Female,Other professional,24.6
+U0213,32,Female,Manufacturing (shift work),29.8
+U0214,47,Female,Retail or hospitality,28.0
+U0215,39,Female,Sales or marketing,26.6
+U0216,52,Male,Transport or logistics,21.6
+U0217,33,Non-binary,Teaching or education,18.8
+U0218,28,Female,Transport or logistics,33.3
+U0219,39,Female,Teaching or education,24.1
+U0220,44,Female,Transport or logistics,22.6
+U0221,27,Male,Transport or logistics,22.0
+U0222,43,Female,Manufacturing (shift work),22.1
+U0223,40,Male,Other professional,27.9
+U0224,29,Female,Software or IT,26.9
+U0225,24,Male,Software or IT,17.5
+U0226,35,Female,Retail or hospitality,25.0
+U0227,40,Female,Manufacturing (shift work),29.2
+U0228,26,Female,Other professional,21.2
+U0229,32,Male,Emergency services or security,20.2
+U0230,46,Male,Retail or hospitality,26.5
+U0231,52,Male,Retail or hospitality,22.3
+U0232,30,Male,Sales or marketing,26.8
+U0233,43,Female,Sales or marketing,21.2
+U0234,34,Female,Construction or trades,26.6
+U0235,27,Male,Freelance or creative,31.7
+U0236,46,Male,Manufacturing (shift work),28.1
+U0237,37,Male,Manufacturing (shift work),20.1
+U0238,44,Female,Office or administrative,26.0
+U0239,41,Male,Sales or marketing,24.0
+U0240,45,Female,Retail or hospitality,28.0
+U0241,39,Female,Freelance or creative,32.4
+U0242,52,Female,Freelance or creative,23.6
+U0243,38,Female,Office or administrative,20.6
+U0244,39,Male,Other professional,28.6
+U0245,53,Female,Other professional,23.2
+U0246,27,Male,Emergency services or security,18.8
+U0247,44,Female,Freelance or creative,22.2
+U0248,40,Non-binary,Emergency services or security,26.6
+U0249,45,Male,Software or IT,21.0
+U0250,40,Non-binary,Sales or marketing,24.5
+U0251,36,Non-binary,Healthcare (nursing or clinical),29.2
+U0252,35,Female,Construction or trades,27.3
+U0253,43,Male,Freelance or creative,32.0
+U0254,46,Non-binary,Construction or trades,24.2
+U0255,24,Female,Student or part-time,31.1
+U0256,44,Male,Retail or hospitality,25.9
+U0257,45,Female,Sales or marketing,18.7
+U0258,37,Male,Other professional,18.6
+U0259,70,Male,Retired,31.4
+U0260,67,Male,Retired,26.1
+U0261,21,Female,Freelance or creative,26.6
+U0262,45,Male,Sales or marketing,24.3
+U0263,64,Male,Retired,31.2
+U0264,36,Female,Emergency services or security,21.5
+U0265,41,Female,Office or administrative,23.8
+U0266,40,Male,Healthcare (nursing or clinical),26.9
+U0267,42,Female,Other professional,22.2
+U0268,47,Female,Office or administrative,26.5
+U0269,35,Female,Retail or hospitality,33.1
+U0270,56,Non-binary,Transport or logistics,27.6
+U0271,43,Male,Teaching or education,23.8
+U0272,30,Female,Construction or trades,20.4
+U0273,76,Male,Retired,27.8
+U0274,32,Female,Transport or logistics,26.2
+U0275,38,Male,Other professional,23.5
+U0276,38,Female,Software or IT,18.9
+U0277,44,Male,Healthcare (nursing or clinical),24.7
+U0278,48,Male,Software or IT,30.5
+U0279,36,Female,Sales or marketing,23.9
+U0280,40,Female,Office or administrative,22.5
+U0281,20,Male,Student or part-time,26.4
+U0282,32,Female,Sales or marketing,27.4
+U0283,21,Male,Student or part-time,27.7
+U0284,75,Female,Retired,34.7
+U0285,22,Female,Student or part-time,22.5
+U0286,31,Male,Freelance or creative,19.3
+U0287,71,Male,Retired,21.3
+U0288,34,Female,Healthcare (nursing or clinical),22.9
+U0289,49,Female,Retail or hospitality,18.1
+U0290,44,Male,Office or administrative,20.1
+U0291,51,Female,Transport or logistics,26.5
+U0292,39,Male,Manufacturing (shift work),24.2
+U0293,33,Male,Freelance or creative,28.5
+U0294,49,Male,Software or IT,23.7
+U0295,45,Male,Office or administrative,34.6
+U0296,64,Female,Retired,27.1
+U0297,40,Female,Manufacturing (shift work),24.7
+U0298,51,Male,Software or IT,22.2
+U0299,67,Male,Retired,19.5
+U0300,49,Male,Office or administrative,23.8
+U0301,26,Female,Construction or trades,20.5
+U0302,43,Male,Healthcare (nursing or clinical),26.9
+U0303,47,Male,Emergency services or security,18.8
+U0304,36,Male,Office or administrative,29.8
+U0305,46,Male,Teaching or education,26.1
+U0306,38,Female,Sales or marketing,30.1
+U0307,33,Female,Emergency services or security,22.1
+U0308,27,Female,Transport or logistics,24.5
+U0309,52,Male,Transport or logistics,21.6
+U0310,39,Male,Retail or hospitality,18.9
+U0311,29,Female,Freelance or creative,30.5
+U0312,51,Male,Construction or trades,23.7
+U0313,33,Male,Transport or logistics,25.9
+U0314,40,Male,Healthcare (nursing or clinical),23.8
+U0315,23,Male,Student or part-time,19.6
+U0316,25,Female,Student or part-time,25.8
+U0317,70,Female,Retired,28.3
+U0318,42,Female,Transport or logistics,22.7
+U0319,77,Female,Retired,23.5
+U0320,65,Female,Retired,27.5
+U0321,43,Female,Construction or trades,26.2
+U0322,27,Female,Manufacturing (shift work),17.2
+U0323,27,Female,Retail or hospitality,27.8
+U0324,36,Male,Software or IT,30.6
+U0325,41,Female,Freelance or creative,26.6
+U0326,30,Male,Manufacturing (shift work),22.0
+U0327,70,Male,Retired,25.3
+U0328,41,Male,Office or administrative,31.0
+U0329,30,Female,Sales or marketing,18.9
+U0330,23,Male,Construction or trades,28.5
+U0331,45,Male,Office or administrative,25.0
+U0332,73,Male,Retired,23.5
+U0333,45,Male,Manufacturing (shift work),24.6
+U0334,46,Male,Emergency services or security,24.6
+U0335,44,Female,Office or administrative,24.8
+U0336,45,Male,Software or IT,16.0
+U0337,71,Male,Retired,17.9
+U0338,44,Female,Retail or hospitality,27.7
+U0339,46,Male,Other professional,23.2
+U0340,38,Female,Manufacturing (shift work),27.6
+U0341,55,Male,Transport or logistics,24.5
+U0342,50,Male,Healthcare (nursing or clinical),26.7
+U0343,72,Female,Retired,26.0
+U0344,54,Female,Other professional,16.7
+U0345,42,Female,Healthcare (nursing or clinical),32.1
+U0346,33,Female,Software or IT,29.5
+U0347,51,Female,Sales or marketing,31.3
+U0348,41,Male,Healthcare (nursing or clinical),28.7
+U0349,39,Female,Software or IT,21.7
+U0350,38,Male,Emergency services or security,23.7
+U0351,53,Female,Manufacturing (shift work),27.6
+U0352,34,Female,Sales or marketing,17.2
+U0353,42,Male,Teaching or education,30.3
+U0354,50,Male,Other professional,27.9
+U0355,68,Male,Retired,29.9
+U0356,37,Male,Retail or hospitality,21.4
+U0357,36,Female,Office or administrative,21.4
+U0358,44,Male,Software or IT,26.0
+U0359,37,Female,Software or IT,18.0
+U0360,40,Male,Software or IT,32.4
+U0361,30,Female,Manufacturing (shift work),29.8
+U0362,29,Female,Freelance or creative,19.1
+U0363,41,Male,Other professional,22.7
+U0364,76,Female,Retired,23.6
+U0365,40,Female,Other professional,23.3
+U0366,33,Female,Software or IT,26.4
+U0367,47,Male,Office or administrative,25.2
+U0368,34,Male,Office or administrative,29.1
+U0369,20,Non-binary,Student or part-time,27.3
+U0370,42,Female,Construction or trades,22.8
+U0371,34,Female,Office or administrative,21.5
+U0372,52,Male,Teaching or education,23.4
+U0373,32,Female,Construction or trades,23.0
+U0374,39,Female,Transport or logistics,22.4
+U0375,34,Male,Office or administrative,25.8
+U0376,43,Non-binary,Retail or hospitality,19.9
+U0377,43,Male,Healthcare (nursing or clinical),29.6
+U0378,32,Male,Freelance or creative,24.9
+U0379,48,Male,Emergency services or security,23.5
+U0380,65,Male,Retired,30.4
+U0381,41,Male,Software or IT,25.7
+U0382,28,Male,Retail or hospitality,26.3
+U0383,35,Female,Freelance or creative,35.4
+U0384,71,Male,Retired,32.1
+U0385,36,Female,Retail or hospitality,35.9
+U0386,30,Female,Sales or marketing,27.9
+U0387,26,Male,Healthcare (nursing or clinical),25.1
+U0388,41,Male,Software or IT,17.6
+U0389,43,Female,Sales or marketing,28.2
+U0390,25,Male,Student or part-time,33.9
+U0391,32,Male,Manufacturing (shift work),28.6
+U0392,39,Female,Software or IT,26.9
+U0393,40,Male,Sales or marketing,20.5
+U0394,50,Female,Transport or logistics,29.3
+U0395,43,Female,Software or IT,30.8
+U0396,43,Male,Transport or logistics,25.7
+U0397,38,Male,Teaching or education,23.0
+U0398,43,Male,Software or IT,24.0
+U0399,27,Male,Manufacturing (shift work),25.0
+U0400,33,Female,Software or IT,20.2
+U0401,69,Female,Retired,25.1
+U0402,45,Female,Retail or hospitality,24.2
+U0403,69,Male,Retired,22.7
+U0404,31,Female,Healthcare (nursing or clinical),25.7
+U0405,24,Male,Student or part-time,26.0
+U0406,56,Female,Office or administrative,18.5
+U0407,23,Female,Student or part-time,26.7
+U0408,65,Female,Retired,33.9
+U0409,30,Male,Software or IT,23.6
+U0410,38,Male,Emergency services or security,25.8
+U0411,32,Male,Healthcare (nursing or clinical),20.9
+U0412,44,Male,Transport or logistics,24.5
+U0413,42,Non-binary,Other professional,19.6
+U0414,41,Male,Manufacturing (shift work),19.2
+U0415,44,Female,Software or IT,23.0
+U0416,38,Female,Manufacturing (shift work),25.6
+U0417,44,Female,Teaching or education,30.1
+U0418,33,Female,Sales or marketing,21.1
+U0419,35,Female,Emergency services or security,26.7
+U0420,35,Non-binary,Construction or trades,24.5
+U0421,41,Female,Freelance or creative,29.3
+U0422,37,Female,Freelance or creative,30.6
+U0423,33,Male,Manufacturing (shift work),24.1
+U0424,47,Female,Retail or hospitality,25.5
+U0425,36,Male,Retail or hospitality,21.1
+U0426,37,Male,Teaching or education,29.1
+U0427,70,Female,Retired,27.6
+U0428,25,Female,Freelance or creative,16.0
+U0429,31,Male,Freelance or creative,23.5
+U0430,41,Female,Other professional,24.7
+U0431,73,Male,Retired,22.3
+U0432,27,Male,Other professional,18.0
+U0433,31,Male,Software or IT,24.3
+U0434,56,Male,Healthcare (nursing or clinical),29.3
+U0435,23,Male,Transport or logistics,24.2
+U0436,54,Female,Retail or hospitality,21.3
+U0437,26,Male,Sales or marketing,30.8
+U0438,51,Female,Sales or marketing,19.1
+U0439,43,Female,Transport or logistics,27.2
+U0440,48,Male,Manufacturing (shift work),26.6
+U0441,51,Male,Manufacturing (shift work),22.0
+U0442,40,Female,Freelance or creative,20.2
+U0443,47,Female,Transport or logistics,20.7
+U0444,40,Female,Freelance or creative,27.0
+U0445,65,Male,Retired,19.0
+U0446,48,Female,Transport or logistics,28.7
+U0447,44,Male,Office or administrative,23.2
+U0448,31,Female,Freelance or creative,26.0
+U0449,30,Female,Construction or trades,24.3
+U0450,38,Female,Sales or marketing,17.1
+U0451,29,Male,Office or administrative,32.6
+U0452,53,Female,Office or administrative,20.9
+U0453,34,Male,Office or administrative,22.4
+U0454,48,Male,Software or IT,29.6
+U0455,45,Male,Healthcare (nursing or clinical),24.7
+U0456,38,Female,Freelance or creative,28.3
+U0457,35,Male,Manufacturing (shift work),25.6
+U0458,41,Male,Software or IT,33.5
+U0459,45,Male,Sales or marketing,25.3
+U0460,35,Male,Software or IT,31.5
+U0461,41,Female,Construction or trades,16.0
+U0462,56,Female,Office or administrative,23.5
+U0463,43,Male,Sales or marketing,25.3
+U0464,41,Female,Manufacturing (shift work),31.2
+U0465,28,Male,Retail or hospitality,25.2
+U0466,31,Female,Office or administrative,27.4
+U0467,41,Male,Office or administrative,25.0
+U0468,38,Female,Other professional,31.5
+U0469,40,Non-binary,Office or administrative,24.8
+U0470,42,Female,Office or administrative,21.8
+U0471,40,Female,Transport or logistics,28.1
+U0472,31,Male,Construction or trades,32.7
+U0473,49,Female,Sales or marketing,16.6
+U0474,33,Male,Manufacturing (shift work),24.2
+U0475,41,Female,Construction or trades,21.4
+U0476,30,Female,Other professional,28.6
+U0477,34,Male,Office or administrative,25.2
+U0478,77,Female,Retired,26.3
+U0479,38,Female,Transport or logistics,23.5
+U0480,49,Female,Manufacturing (shift work),32.2
+U0481,54,Female,Transport or logistics,20.7
+U0482,51,Female,Sales or marketing,25.8
+U0483,40,Female,Office or administrative,28.2
+U0484,68,Male,Retired,32.9
+U0485,67,Male,Retired,30.1
+U0486,29,Female,Other professional,26.3
+U0487,40,Female,Healthcare (nursing or clinical),23.3
+U0488,40,Female,Office or administrative,26.0
+U0489,55,Female,Transport or logistics,27.1
+U0490,65,Female,Retired,26.1
+U0491,48,Female,Emergency services or security,26.7
+U0492,32,Male,Sales or marketing,26.1
+U0493,48,Female,Sales or marketing,21.1
+U0494,40,Male,Emergency services or security,26.0
+U0495,32,Male,Construction or trades,24.1
+U0496,31,Female,Construction or trades,24.6
+U0497,37,Female,Other professional,19.4
+U0498,22,Male,Student or part-time,23.3
+U0499,37,Non-binary,Office or administrative,27.9
+U0500,38,Female,Transport or logistics,25.4

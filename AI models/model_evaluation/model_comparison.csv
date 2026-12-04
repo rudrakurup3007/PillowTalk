@@ -1,0 +1,6 @@
+model,target,task,accuracy,macro_f1,weighted_f1,mae,rmse,r2
+sleep_quality_gradient_boosting_classifier,Sleep_Quality_Category,classification,0.8029556650246306,0.7490479285953866,0.7979995449925634,,,
+sleep_risk_random_forest_classifier,Sleep_Health_Risk_Category,classification,0.8004926108374384,0.7703690931686458,0.7983963882976756,,,
+sleep_quality_gradient_boosting_regressor,Sleep_Quality_Score,regression,,,,3.7457291263453336,4.588350835411878,0.9231812344722328
+sleep_quality_logistic_regression,Sleep_Quality_Category,classification,0.7881773399014779,0.7429817188031531,0.7866892128142611,,,
+sleep_quality_random_forest_regressor,Sleep_Quality_Score,regression,,,,4.089125859088913,5.054662890053207,0.9067736927965391
