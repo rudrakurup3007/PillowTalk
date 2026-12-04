@@ -1,0 +1,6 @@
+{
+  "name": "PillowTalk",
+  "description": "AI-powered Sleep Pattern Analysis and Wellness Platform for tracking sleep quality, stage breakdown, schedule consistency, and personalised insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
