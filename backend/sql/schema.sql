@@ -1,16 +1,18 @@
 -- PillowTalk schema (contract v2.0). Run on MySQL 8: mysql -u pillowtalk -p pillowtalk < sql/schema.sql
 CREATE TABLE IF NOT EXISTS users (
- user_id INT AUTO_INCREMENT PRIMARY KEY,
- token_hash CHAR(64) NOT NULL UNIQUE,
- name VARCHAR(100) NOT NULL,
- age SMALLINT NOT NULL,
- gender VARCHAR(20) NULL,
- occupation VARCHAR(80) NOT NULL,
- height_cm DECIMAL(5,1) NULL,
- weight_kg DECIMAL(5,1) NULL,
- bmi DECIMAL(4,1) NULL,
- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
- updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(60) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    token_hash CHAR(64) NULL UNIQUE,
+    name VARCHAR(100) NOT NULL,
+    age SMALLINT NOT NULL,
+    gender VARCHAR(20) NULL,
+    occupation VARCHAR(80) NOT NULL,
+    height_cm DECIMAL(5,1) NULL,
+    weight_kg DECIMAL(5,1) NULL,
+    bmi DECIMAL(4,1) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS sleep_sessions (
@@ -72,3 +74,4 @@ CREATE TABLE IF NOT EXISTS recommendations (
  UNIQUE KEY uq_session_rule (session_id, rule_id),
  FOREIGN KEY (session_id) REFERENCES sleep_sessions(session_id) ON DELETE CASCADE
 );
+SELECT * FROM users;

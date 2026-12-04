@@ -1,10 +1,10 @@
 import {
   AlertCircle,
+  AtSign,
   CheckCircle2,
   Database,
   Monitor,
   Moon,
-  RotateCcw,
   Sun,
   Trash2,
   Watch,
@@ -36,9 +36,6 @@ export function SettingsPage({
   onSaveProfile,
   themePreference,
   onChangeTheme,
-  dataPreferences,
-  onUpdateDataPreferences,
-  onResetDemoData,
   onClearAllRecords,
   recordsCount,
 }: SettingsPageProps) {
@@ -57,6 +54,7 @@ export function SettingsPage({
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
   const [savedBanner, setSavedBanner] = useState(false);
   const [dataActionMessage, setDataActionMessage] = useState<string | null>(null);
+  const [isClearing, setIsClearing] = useState(false);
 
   useEffect(() => {
     setName(userProfile.name);
@@ -155,11 +153,19 @@ export function SettingsPage({
 
       {/* 1. Profile (Single source of truth) */}
       <section className="bg-white dark:bg-[#1E2522] border border-[#E5E9E5] dark:border-[#2E3834] rounded-[16px] p-5 sm:p-6">
-        <div className="mb-4">
-          <h2 className="font-display text-lg font-semibold">Profile</h2>
-          <p className="text-xs text-[#737C77] dark:text-[#9AA59F] mt-0.5">
-            These details are used together with your sleep questionnaire entries when running sleep quality analysis.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <h2 className="font-display text-lg font-semibold">Profile</h2>
+            <p className="text-xs text-[#737C77] dark:text-[#9AA59F] mt-0.5">
+              These details are saved to your account and used when running sleep quality analysis.
+            </p>
+          </div>
+          {userProfile.username && (
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F7F7F2] dark:bg-[#161C1A] border border-[#E5E9E5] dark:border-[#2E3834] text-xs font-medium text-[#737C77] dark:text-[#9AA59F]">
+              <AtSign className="w-3.5 h-3.5 text-[#269B70]" />
+              <span>{userProfile.username}</span>
+            </span>
+          )}
         </div>
 
         <form onSubmit={handleProfileSubmit} noValidate className="space-y-4">
@@ -354,12 +360,12 @@ export function SettingsPage({
         </div>
       </section>
 
-      {/* 3. Data Preferences */}
+      {/* 3. Account & Sleep Data */}
       <section className="bg-white dark:bg-[#1E2522] border border-[#E5E9E5] dark:border-[#2E3834] rounded-[16px] p-5 sm:p-6 space-y-5">
         <div>
-          <h2 className="font-display text-lg font-semibold">Data Preferences</h2>
+          <h2 className="font-display text-lg font-semibold">Account &amp; Sleep Data</h2>
           <p className="text-sm text-[#737C77] dark:text-[#9AA59F] mt-1">
-            Review how PillowTalk handles wearable connections, manual entries, and local sample data.
+            Review how PillowTalk handles wearable connections and your stored sleep history.
           </p>
         </div>
 
@@ -368,80 +374,49 @@ export function SettingsPage({
           <Watch className="w-5 h-5 text-[#398BD8] shrink-0 mt-0.5" />
           <div className="text-sm">
             <p className="font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
-              Wearable Status: Not Connected
+              Wearable Status: Optional Manual Snapshots
             </p>
             <p className="text-xs text-[#737C77] dark:text-[#9AA59F] mt-0.5 leading-relaxed">
-              No live wearable hardware integration is active in this MVP. Physiological and sleep-stage charts only display imported demo snapshots or stay marked unavailable for manual logs.
+              You can enter optional smartwatch metrics (heart rate, HRV, SpO2, or sleep stages) in Step 4 of the Sleep Questionnaire whenever available.
             </p>
           </div>
         </div>
 
-        {/* Local Persistence Toggle */}
-        <div className="flex items-center justify-between gap-4 py-2">
+        {/* Cloud / Database Storage Status */}
+        <div className="flex items-center justify-between gap-4 py-1">
           <div className="flex items-start gap-3">
             <Database className="w-5 h-5 text-[#269B70] shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-semibold text-[#252C2A] dark:text-[#F2F4F2]">
-                Save sleep records in browser storage
+                Synced with PillowTalk Account
               </p>
               <p className="text-xs text-[#737C77] dark:text-[#9AA59F]">
-                Retains questionnaire submissions and profile updates after refreshing ({recordsCount} records stored).
+                {recordsCount} {recordsCount === 1 ? 'sleep session' : 'sleep sessions'} currently stored in your account.
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={dataPreferences.allowLocalPersistence}
-            onClick={() =>
-              onUpdateDataPreferences({
-                ...dataPreferences,
-                allowLocalPersistence: !dataPreferences.allowLocalPersistence,
-              })
-            }
-            className={`w-12 h-7 rounded-full transition-colors p-1 shrink-0 ${
-              dataPreferences.allowLocalPersistence
-                ? 'bg-[#269B70]'
-                : 'bg-[#E5E9E5] dark:bg-[#2E3834]'
-            }`}
-          >
-            <span
-              className={`block w-5 h-5 rounded-full bg-white transition-transform ${
-                dataPreferences.allowLocalPersistence ? 'translate-x-5' : 'translate-x-0'
-              }`}
-            />
-          </button>
         </div>
 
-        {/* Sample Data Management */}
+        {/* Clear Sleep History */}
         <div className="pt-4 border-t border-[#E5E9E5] dark:border-[#2E3834] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={async () => {
-                await onResetDemoData();
-                setDataActionMessage('Sample sleep dataset restored.');
-                setTimeout(() => setDataActionMessage(null), 3000);
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] border border-[#E5E9E5] dark:border-[#2E3834] text-xs font-semibold hover:bg-[#F7F7F2] dark:hover:bg-[#262E2B] transition-colors"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-[#398BD8]" />
-              <span>Restore Demo Dataset</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={async () => {
+          <button
+            type="button"
+            disabled={isClearing || recordsCount === 0}
+            onClick={async () => {
+              setIsClearing(true);
+              try {
                 await onClearAllRecords();
-                setDataActionMessage('All sleep records cleared.');
+                setDataActionMessage('All sleep records cleared from your account.');
                 setTimeout(() => setDataActionMessage(null), 3000);
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] border border-[#F07862]/40 text-[#c74e39] dark:text-[#F48D79] text-xs font-semibold hover:bg-[#F07862]/10 transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Clear All Records</span>
-            </button>
-          </div>
+              } finally {
+                setIsClearing(false);
+              }
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] border border-[#F07862]/40 text-[#c74e39] dark:text-[#F48D79] text-xs font-semibold hover:bg-[#F07862]/10 disabled:opacity-50 transition-colors"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>{isClearing ? 'Clearing...' : 'Clear All Records'}</span>
+          </button>
 
           {dataActionMessage && (
             <span className="text-xs font-semibold text-[#269B70] dark:text-[#35B585]">

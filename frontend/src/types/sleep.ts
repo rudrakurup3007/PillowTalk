@@ -35,13 +35,14 @@ export type AppPage = 'dashboard' | 'questionnaire' | 'history' | 'settings';
 
 export interface UserProfile {
   User_ID: string;
+  username?: string;
   name: string;
   Age: number;
-  Gender?: GenderType;
+  Gender?: GenderType | null;
   Occupation: OccupationType;
-  heightCm?: number;
-  weightKg?: number;
-  BMI?: number;
+  heightCm?: number | null;
+  weightKg?: number | null;
+  BMI?: number | null;
   avatarUrl?: string;
 }
 
@@ -98,6 +99,10 @@ export interface SleepSessionRecord {
   Sleep_Quality_Category: SleepQualityCategory;
   Sleep_Irregularity_Score: number; // 0-100
   Sleep_Health_Risk_Category: SleepHealthRiskCategory;
+  recommendations?: Recommendation[];
+  insufficientHistoryMessage?: string | null;
+  warnings?: string[];
+  imputedFeatures?: string[];
 
   // INTERNAL HELPER COLUMNS (never displayed in UI)
   Night_Index?: number;
@@ -209,4 +214,32 @@ export interface Recommendation {
 export interface RecommendationResult {
   recommendations: Recommendation[];
   insufficientHistoryMessage: string | null;
+}
+
+export interface AuthSignUpPayload {
+  username: string;
+  password: string;
+  name: string;
+  Age: number;
+  Gender: GenderType | null;
+  Occupation: OccupationType;
+  heightCm: number | null;
+  weightKg: number | null;
+}
+
+export interface AuthLoginPayload {
+  username: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  profile: UserProfile;
+}
+
+export interface DashboardResponse {
+  profile: UserProfile;
+  latest: SleepSessionRecord | null;
+  records: SleepSessionRecord[];
+  totalSessions: number;
 }

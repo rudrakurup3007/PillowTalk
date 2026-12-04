@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
+  Info,
   MoonStar,
   Plus,
   Sparkles,
@@ -121,11 +122,25 @@ export function DashboardPage({
   const latestRecord = records[0] ?? null;
   const previousRecord = records[1] ?? null;
 
-  const recommendationResult = useMemo(
-    () =>
-      generateSleepRecommendations(latestRecord, previousRecord, records.length),
-    [latestRecord, previousRecord, records.length]
-  );
+  const recommendationResult = useMemo(() => {
+    if (!latestRecord) {
+      return { recommendations: [], insufficientHistoryMessage: null };
+    }
+    if (
+      Array.isArray(latestRecord.recommendations) &&
+      latestRecord.recommendations.length > 0
+    ) {
+      return {
+        recommendations: latestRecord.recommendations,
+        insufficientHistoryMessage: latestRecord.insufficientHistoryMessage ?? null,
+      };
+    }
+    return generateSleepRecommendations(
+      latestRecord,
+      previousRecord,
+      records.length
+    );
+  }, [latestRecord, previousRecord, records.length]);
 
   const chartData = useMemo(() => {
     if (records.length === 0) return [];
@@ -186,12 +201,13 @@ export function DashboardPage({
     );
   }
 
-  // Welcome Header (shown in both populated and empty states)
+  const displayName = userProfile.name?.trim() || userProfile.username || 'User';
+
   const renderWelcomeHeader = () => (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div className="flex items-center gap-4 min-w-0">
         <UserAvatar
-          name={userProfile.name}
+          name={displayName}
           avatarUrl={userProfile.avatarUrl}
           sizeClass="w-12 h-12 hidden sm:block"
         />
@@ -201,7 +217,7 @@ export function DashboardPage({
             <span>{todayFormatted}</span>
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#252C2A] dark:text-[#F2F4F2] mt-1">
-            {getTimeBasedGreeting()}, {userProfile.name}
+            {getTimeBasedGreeting()}, {displayName}
           </h1>
           <p className="text-sm text-[#737C77] dark:text-[#9AA59F] mt-0.5">
             Here&apos;s how your sleep has been lately.
@@ -252,10 +268,23 @@ export function DashboardPage({
   const consistencyLabel = getScheduleConsistencyLabel(
     latestRecord.Sleep_Irregularity_Score
   );
+  const warnings = latestRecord.warnings ?? [];
 
   return (
     <div className="space-y-6">
       {renderWelcomeHeader()}
+
+      {/* Backend model / estimation notices (if present) */}
+      {warnings.length > 0 && (
+        <div className="rounded-[14px] bg-[#398BD8]/10 border border-[#398BD8]/30 px-4 py-3 flex items-start gap-2.5 text-xs text-[#252C2A] dark:text-[#E5EAE7]">
+          <Info className="w-4 h-4 text-[#398BD8] shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            {warnings.map((w, idx) => (
+              <p key={idx}>{w}</p>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Primary Row: Sleep Quality Score (Focal Anchor) + Sleep Stage Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -272,8 +301,8 @@ export function DashboardPage({
               <p className="text-xs text-[#737C77] dark:text-[#9AA59F] mt-0.5">
                 {formatReadableDate(latestRecord.Date)} ·{' '}
                 {latestRecord.predictionSource === 'backend_api'
-                  ? 'Model prediction'
-                  : 'Demo estimator'}
+                  ? 'ML model prediction'
+                  : 'Estimator'}
               </p>
             </div>
             <button
@@ -433,7 +462,6 @@ export function DashboardPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* Metric toggle */}
               <div className="inline-flex p-1 rounded-[10px] bg-[#F7F7F2] dark:bg-[#151A18] border border-[#E5E9E5] dark:border-[#2E3834]">
                 <button
                   type="button"
@@ -459,7 +487,6 @@ export function DashboardPage({
                 </button>
               </div>
 
-              {/* Date Range Filter */}
               <div className="inline-flex p-1 rounded-[10px] bg-[#F7F7F2] dark:bg-[#151A18] border border-[#E5E9E5] dark:border-[#2E3834]">
                 {([7, 14, 30] as TrendRange[]).map((days) => (
                   <button

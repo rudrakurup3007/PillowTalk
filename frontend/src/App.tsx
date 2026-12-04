@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AuthPage } from './components/AuthPage';
 import { DashboardPage } from './components/DashboardPage';
 import { LayoutShell } from './components/LayoutShell';
 import { SettingsPage } from './components/SettingsPage';
@@ -8,13 +9,14 @@ import {
   DEFAULT_DATA_PREFERENCES,
   DEFAULT_USER_PROFILE,
 } from './data/demoSleepData';
+import { ApiRequestError } from './services/apiClient';
 import {
   clearAllSleepRecords,
-  fetchSleepRecords,
-  fetchUserProfile,
+  fetchDashboard,
+  hasActiveSession,
   loadDataPreferences,
   loadInitialTheme,
-  resetToDemoDataset,
+  logoutUser,
   saveDataPreferences,
   saveThemePreference,
   saveUserProfile,
@@ -44,13 +46,16 @@ function resolveTheme(pref: ThemePreference): 'light' | 'dark' {
 }
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
+    hasActiveSession()
+  );
   const [activePage, setActivePage] = useState<AppPage>('dashboard');
   const [records, setRecords] = useState<SleepSessionRecord[]>([]);
   const [userProfile, setUserProfile] =
     useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [selectedHistoryRecord, setSelectedHistoryRecord] =
     useState<SleepSessionRecord | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [themePreference, setThemePreference] = useState<ThemePreference>(() =>
@@ -63,7 +68,6 @@ export default function App() {
     loadDataPreferences()
   );
 
-  // Sync Tailwind .dark class on <html> and respond to system preference changes
   useEffect(() => {
     const applyTheme = () => {
       const nextResolved = resolveTheme(themePreference);
@@ -87,27 +91,69 @@ export default function App() {
   }, [themePreference]);
 
   const loadData = useCallback(async () => {
+    if (!hasActiveSession()) {
+      setIsAuthenticated(false);
+      return;
+    }
+
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const [loadedProfile, loadedRecords] = await Promise.all([
-        fetchUserProfile(),
-        fetchSleepRecords(),
-      ]);
-      setUserProfile(loadedProfile);
-      setRecords(loadedRecords);
-    } catch {
-      setErrorMessage(
-        'Could not load your saved sleep history. Please retry.'
-      );
+      const dashboard = await fetchDashboard();
+      setUserProfile(dashboard.profile);
+      setRecords(dashboard.records);
+      setIsAuthenticated(true);
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.status === 401) {
+        setIsAuthenticated(false);
+        setRecords([]);
+        setUserProfile(DEFAULT_USER_PROFILE);
+      } else {
+        setErrorMessage(
+          'Could not load your sleep insights from the server. Please retry.'
+        );
+      }
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    if (isAuthenticated) {
+      void loadData();
+    }
+  }, [isAuthenticated, loadData]);
+
+  const handleToggleTheme = () => {
+    setThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark');
+  };
+
+  const handleAuthenticated = (profile: UserProfile) => {
+    setUserProfile(profile);
+    setRecords([]);
+    setSelectedHistoryRecord(null);
+    setActivePage('dashboard');
+    setIsAuthenticated(true);
+  };
+
+  const handleSignOut = async () => {
+    await logoutUser();
+    setIsAuthenticated(false);
+    setRecords([]);
+    setSelectedHistoryRecord(null);
+    setUserProfile(DEFAULT_USER_PROFILE);
+    setActivePage('dashboard');
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <AuthPage
+        resolvedTheme={resolvedTheme}
+        onToggleTheme={handleToggleTheme}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
 
   const handleNavigate = (page: AppPage) => {
     if (page !== 'history') {
@@ -115,10 +161,6 @@ export default function App() {
     }
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleToggleTheme = () => {
-    setThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark');
   };
 
   const handleSubmitQuestionnaire = async (form: QuestionnaireFormState) => {
@@ -146,12 +188,6 @@ export default function App() {
     saveDataPreferences(prefs);
   };
 
-  const handleResetDemoData = async () => {
-    const seeded = await resetToDemoDataset(userProfile.User_ID);
-    setRecords(seeded);
-    setSelectedHistoryRecord(null);
-  };
-
   const handleClearAllRecords = async () => {
     const cleared = await clearAllSleepRecords();
     setRecords(cleared);
@@ -166,6 +202,7 @@ export default function App() {
       themePreference={themePreference}
       onToggleTheme={handleToggleTheme}
       userProfile={userProfile}
+      onSignOut={handleSignOut}
     >
       {activePage === 'dashboard' && (
         <DashboardPage
@@ -205,7 +242,7 @@ export default function App() {
           onChangeTheme={setThemePreference}
           dataPreferences={dataPreferences ?? DEFAULT_DATA_PREFERENCES}
           onUpdateDataPreferences={handleUpdateDataPreferences}
-          onResetDemoData={handleResetDemoData}
+          onResetDemoData={async () => {}}
           onClearAllRecords={handleClearAllRecords}
           recordsCount={records.length}
         />

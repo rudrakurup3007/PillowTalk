@@ -13,8 +13,17 @@ def _t(t):
 
 
 def profile_out(u) -> dict:
-    return {"User_ID": str(u.user_id), "name": u.name, "Age": u.age, "Gender": u.gender,
-            "Occupation": u.occupation, "heightCm": _n(u.height_cm), "weightKg": _n(u.weight_kg), "BMI": _n(u.bmi)}
+    return {
+        "User_ID": str(u.user_id),
+        "username": getattr(u, "username", None),
+        "name": u.name,
+        "Age": u.age,
+        "Gender": u.gender,
+        "Occupation": u.occupation,
+        "heightCm": _n(u.height_cm),
+        "weightKg": _n(u.weight_kg),
+        "BMI": _n(u.bmi),
+    }
 
 
 def session_out(s) -> dict:

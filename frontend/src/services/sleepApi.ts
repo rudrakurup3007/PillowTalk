@@ -1,43 +1,25 @@
-import {
-  createDemoSleepRecords,
-  DEFAULT_DATA_PREFERENCES,
-  DEFAULT_USER_PROFILE,
-} from '../data/demoSleepData';
+import { DEFAULT_DATA_PREFERENCES } from '../data/demoSleepData';
 import type {
+  AuthLoginPayload,
+  AuthResponse,
+  AuthSignUpPayload,
+  DashboardResponse,
   DataPreferences,
   QuestionnaireFormState,
   SleepSessionRecord,
   ThemePreference,
   UserProfile,
 } from '../types/sleep';
-import {
-  buildSleepRecordFromQuestionnaire,
-  calculateBmi,
-} from './sleepCalculations';
+import { apiRequest, getAuthToken, setAuthToken } from './apiClient';
 
 const STORAGE_KEYS = {
-  RECORDS: 'pillowtalk_sleep_records_v1',
-  PROFILE: 'pillowtalk_user_profile_v1',
   THEME: 'pillowtalk_theme_preference_v1',
   PREFS: 'pillowtalk_data_preferences_v1',
-  INITIALIZED: 'pillowtalk_initialized_v1',
+  AVATAR: 'pillowtalk_user_avatar_v1',
 } as const;
 
-/**
- * Optional backend integration endpoint configuration.
- * Currently operates in transparent Demo + LocalStorage Persistence mode
- * because no external sleep prediction backend is running.
- */
-export const API_CONFIG = {
-  backendAvailable: false,
-  baseUrl: import.meta.env.VITE_API_BASE_URL || '',
-};
-
-function sortRecordsDescending(records: SleepSessionRecord[]): SleepSessionRecord[] {
-  return [...records].sort((a, b) => {
-    if (a.Date !== b.Date) return b.Date.localeCompare(a.Date);
-    return b.id.localeCompare(a.id);
-  });
+export function hasActiveSession(): boolean {
+  return Boolean(getAuthToken());
 }
 
 export function loadInitialTheme(): ThemePreference {
@@ -79,117 +61,120 @@ export function saveDataPreferences(prefs: DataPreferences): void {
   }
 }
 
-export async function fetchUserProfile(): Promise<UserProfile> {
+function attachLocalAvatar(profile: UserProfile): UserProfile {
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
-    if (raw) {
-      const parsed = JSON.parse(raw) as UserProfile;
-      if (parsed && typeof parsed.name === 'string') {
-        return parsed;
-      }
+    const savedAvatar = localStorage.getItem(`${STORAGE_KEYS.AVATAR}_${profile.User_ID}`);
+    if (savedAvatar) {
+      return { ...profile, avatarUrl: savedAvatar };
     }
   } catch {
-    // Fallback to default demo profile
+    // Ignore storage read errors
   }
-  return DEFAULT_USER_PROFILE;
+  return profile;
+}
+
+export async function signUpUser(payload: AuthSignUpPayload): Promise<AuthResponse> {
+  const res = await apiRequest<AuthResponse>('/api/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  });
+  setAuthToken(res.token);
+  return { ...res, profile: attachLocalAvatar(res.profile) };
+}
+
+export async function loginUser(payload: AuthLoginPayload): Promise<AuthResponse> {
+  const res = await apiRequest<AuthResponse>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  });
+  setAuthToken(res.token);
+  return { ...res, profile: attachLocalAvatar(res.profile) };
+}
+
+export async function logoutUser(): Promise<void> {
+  try {
+    if (getAuthToken()) {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    }
+  } catch {
+    // Even if network fails, clear client token immediately
+  } finally {
+    setAuthToken(null);
+  }
+}
+
+export async function fetchDashboard(): Promise<DashboardResponse> {
+  const res = await apiRequest<DashboardResponse>('/api/dashboard');
+  return {
+    ...res,
+    profile: attachLocalAvatar(res.profile),
+  };
+}
+
+export async function fetchUserProfile(): Promise<UserProfile> {
+  const profile = await apiRequest<UserProfile>('/api/profile');
+  return attachLocalAvatar(profile);
 }
 
 export async function saveUserProfile(profile: UserProfile): Promise<UserProfile> {
-  const computedBmi = calculateBmi(profile.heightCm, profile.weightKg);
-  const updated: UserProfile = {
-    ...profile,
-    BMI: computedBmi,
-  };
-  try {
-    localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(updated));
-  } catch {
-    // Ignore storage errors
-  }
-  return updated;
-}
-
-export async function fetchSleepRecords(): Promise<SleepSessionRecord[]> {
-  try {
-    const initialized = localStorage.getItem(STORAGE_KEYS.INITIALIZED);
-    const raw = localStorage.getItem(STORAGE_KEYS.RECORDS);
-
-    if (!initialized) {
-      const seeded = sortRecordsDescending(createDemoSleepRecords());
-      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(seeded));
-      localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
-      return seeded;
-    }
-
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return sortRecordsDescending(parsed as SleepSessionRecord[]);
+  if (profile.avatarUrl !== undefined) {
+    try {
+      if (profile.avatarUrl) {
+        localStorage.setItem(`${STORAGE_KEYS.AVATAR}_${profile.User_ID}`, profile.avatarUrl);
+      } else {
+        localStorage.removeItem(`${STORAGE_KEYS.AVATAR}_${profile.User_ID}`);
       }
+    } catch {
+      // Ignore storage errors
     }
-  } catch {
-    // Fallback to in-memory demo records
-    return sortRecordsDescending(createDemoSleepRecords());
   }
-  return [];
+
+  const body = {
+    name: profile.name,
+    Age: Number(profile.Age),
+    Gender: profile.Gender && profile.Gender.trim() !== '' ? profile.Gender : null,
+    Occupation: profile.Occupation,
+    heightCm: profile.heightCm ?? null,
+    weightKg: profile.weightKg ?? null,
+  };
+
+  const updated = await apiRequest<UserProfile>('/api/profile', {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  });
+
+  return attachLocalAvatar({
+    ...updated,
+    avatarUrl: profile.avatarUrl,
+  });
 }
 
 export async function submitSleepQuestionnaire(
   form: QuestionnaireFormState,
-  existingRecords: SleepSessionRecord[]
+  _existingRecords: SleepSessionRecord[]
 ): Promise<{
   record: SleepSessionRecord;
   profileUsed: UserProfile;
   allRecords: SleepSessionRecord[];
 }> {
-  // Always retrieve the latest saved personal profile from Settings (single source of truth)
-  const latestProfile = await fetchUserProfile();
+  const created = await apiRequest<{ session: SleepSessionRecord }>('/api/sleep-sessions', {
+    method: 'POST',
+    body: JSON.stringify(form),
+  });
 
-  // Combine Settings profile data (User_ID, Age, Gender, Occupation, BMI) with
-  // newly submitted sleep-session answers to form the ML model input payload.
-  // Integration point: If API_CONFIG.backendAvailable is true, POST `payload` to
-  // `${API_CONFIG.baseUrl}/api/sleep/analyze`.
-  const { record: newRecord } = buildSleepRecordFromQuestionnaire(
-    form,
-    latestProfile,
-    existingRecords
-  );
-
-  const allRecords = sortRecordsDescending([newRecord, ...existingRecords]);
-
-  try {
-    const prefs = loadDataPreferences();
-    if (prefs.allowLocalPersistence) {
-      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(allRecords));
-      localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
-    }
-  } catch {
-    // Ignore storage errors
-  }
-
+  const dashboard = await fetchDashboard();
   return {
-    record: newRecord,
-    profileUsed: latestProfile,
-    allRecords,
+    record: created.session,
+    profileUsed: dashboard.profile,
+    allRecords: dashboard.records,
   };
 }
 
-export async function resetToDemoDataset(userId: string): Promise<SleepSessionRecord[]> {
-  const seeded = sortRecordsDescending(createDemoSleepRecords(userId));
-  try {
-    localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(seeded));
-    localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
-  } catch {
-    // Ignore storage errors
-  }
-  return seeded;
-}
-
 export async function clearAllSleepRecords(): Promise<SleepSessionRecord[]> {
-  try {
-    localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify([]));
-    localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
-  } catch {
-    // Ignore storage errors
-  }
+  await apiRequest<{ deleted: number }>('/api/history', {
+    method: 'DELETE',
+  });
   return [];
 }

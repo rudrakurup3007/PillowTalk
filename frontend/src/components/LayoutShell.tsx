@@ -2,6 +2,7 @@ import {
   CalendarClock,
   ClipboardList,
   LayoutDashboard,
+  LogOut,
   Menu,
   Moon,
   Settings as SettingsIcon,
@@ -19,6 +20,7 @@ interface LayoutShellProps {
   themePreference: ThemePreference;
   onToggleTheme: () => void;
   userProfile: UserProfile;
+  onSignOut: () => void;
   children: ReactNode;
 }
 
@@ -83,6 +85,7 @@ export function LayoutShell({
   themePreference,
   onToggleTheme,
   userProfile,
+  onSignOut,
   children,
 }: LayoutShellProps) {
   const [tabletDrawerOpen, setTabletDrawerOpen] = useState(false);
@@ -91,6 +94,9 @@ export function LayoutShell({
     onNavigate(page);
     setTabletDrawerOpen(false);
   };
+
+  const displayName = userProfile.name?.trim() || userProfile.username || 'User';
+  const displayOccupation = userProfile.Occupation || 'Member';
 
   const renderSidebarContent = () => (
     <div className="flex flex-col h-full justify-between p-5">
@@ -142,8 +148,8 @@ export function LayoutShell({
         </nav>
       </div>
 
-      {/* Bottom Theme Toggle & User Profile */}
-      <div className="space-y-4 pt-6 border-t border-[#E5E9E5] dark:border-[#2E3834]">
+      {/* Bottom Theme Toggle, User Profile & Sign Out */}
+      <div className="space-y-3 pt-6 border-t border-[#E5E9E5] dark:border-[#2E3834]">
         <button
           type="button"
           onClick={onToggleTheme}
@@ -168,18 +174,27 @@ export function LayoutShell({
           className="w-full flex items-center gap-3 p-2 rounded-[12px] hover:bg-[#F7F7F2] dark:hover:bg-[#262E2B] transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#269B70]"
         >
           <UserAvatar
-            name={userProfile.name}
+            name={displayName}
             avatarUrl={userProfile.avatarUrl}
             sizeClass="w-10 h-10"
           />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-[#252C2A] dark:text-[#F2F4F2] truncate">
-              {userProfile.name}
+              {displayName}
             </p>
             <p className="text-xs text-[#737C77] dark:text-[#9AA59F] truncate">
-              {userProfile.Occupation}
+              {displayOccupation}
             </p>
           </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-[12px] border border-[#E5E9E5] dark:border-[#2E3834] text-xs font-semibold text-[#737C77] dark:text-[#9AA59F] hover:text-red-600 dark:hover:text-red-400 hover:border-red-500/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          <span>Sign Out</span>
         </button>
       </div>
     </div>
@@ -241,10 +256,19 @@ export function LayoutShell({
             aria-label="Open profile settings"
           >
             <UserAvatar
-              name={userProfile.name}
+              name={displayName}
               avatarUrl={userProfile.avatarUrl}
               sizeClass="w-9 h-9"
             />
+          </button>
+          <button
+            type="button"
+            onClick={onSignOut}
+            aria-label="Sign out"
+            title="Sign Out"
+            className="p-2 rounded-lg border border-[#E5E9E5] dark:border-[#2E3834] text-[#737C77] hover:text-red-600 dark:hover:text-red-400"
+          >
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </header>
@@ -283,10 +307,19 @@ export function LayoutShell({
             aria-label="Open profile settings"
           >
             <UserAvatar
-              name={userProfile.name}
+              name={displayName}
               avatarUrl={userProfile.avatarUrl}
               sizeClass="w-8 h-8"
             />
+          </button>
+          <button
+            type="button"
+            onClick={onSignOut}
+            aria-label="Sign out"
+            title="Sign Out"
+            className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E5E9E5] dark:border-[#2E3834] text-[#737C77] hover:text-red-600 dark:hover:text-red-400"
+          >
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </header>
